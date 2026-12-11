@@ -1,0 +1,3521 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#16090d" />
+		<title>Redshift — Desktop</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--hub-font:
+					Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+					"Segoe UI", sans-serif;
+				font-family: var(--hub-font);
+				font-synthesis: none;
+				text-rendering: optimizeLegibility;
+				--ink: #fff8f8;
+				--muted: #c4a9ac;
+				--glass: rgb(35 15 20 / 78%);
+				--line: rgb(255 222 225 / 12%);
+				--red-accent: #7d2634;
+				--cyan: #70d6ff;
+				--pink: #d85b68;
+				--lime: #bcf7b1;
+				--red-deep: #3a1018;
+				--red: #a92d3d;
+				--red-bright: #ed5a68;
+				--red-soft: #ff9e9e;
+				--hub-accent-rgb: 169 45 61;
+				--hub-light-rgb: 255 158 158;
+				--hub-deep-rgb: 58 16 24;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				min-width: 320px;
+				min-height: 100vh;
+				margin: 0;
+				overflow: hidden;
+				color: var(--ink);
+				background:
+					radial-gradient(circle at 76% 18%, rgb(var(--hub-accent-rgb) / 22%), transparent 28%),
+					radial-gradient(circle at 22% 78%, rgb(var(--hub-light-rgb) / 10%), transparent 32%),
+					radial-gradient(circle at 52% 46%, rgb(var(--hub-deep-rgb) / 45%), transparent 40%),
+					linear-gradient(145deg, #16090d 0%, #211016 48%, #0d0709 100%);
+			}
+
+			body::before,
+			body::after {
+				position: fixed;
+				inset: 0;
+				z-index: -1;
+				pointer-events: none;
+				content: "";
+			}
+
+			body::before {
+				opacity: 0.72;
+				background-image:
+					radial-gradient(1px 1px at 11% 22%, #fff 98%, transparent),
+					radial-gradient(1px 1px at 18% 68%, #9dcaff 98%, transparent),
+					radial-gradient(1.5px 1.5px at 34% 15%, #fff 98%, transparent),
+					radial-gradient(1px 1px at 47% 42%, #e9aeb3 98%, transparent),
+					radial-gradient(1.5px 1.5px at 62% 19%, #fff 98%, transparent),
+					radial-gradient(1px 1px at 77% 73%, #89dfff 98%, transparent),
+					radial-gradient(1px 1px at 91% 31%, #fff 98%, transparent),
+					radial-gradient(1px 1px at 86% 89%, #d88b94 98%, transparent);
+			}
+
+			body::after {
+				inset: auto -16vw -43vw 35vw;
+				width: 92vw;
+				height: 82vw;
+				border: 1px solid rgb(var(--hub-light-rgb) / 12%);
+				border-radius: 50%;
+				box-shadow:
+					0 0 0 54px rgb(var(--hub-accent-rgb) / 3%),
+					0 0 0 110px rgb(var(--hub-deep-rgb) / 12%),
+					0 0 0 180px rgb(var(--hub-light-rgb) / 2%);
+				transform: rotate(-24deg);
+			}
+
+			button {
+				color: inherit;
+				font: inherit;
+			}
+
+			.menu-bar {
+				position: fixed;
+				z-index: 20;
+				inset: 0 0 auto;
+				display: flex;
+				height: 42px;
+				align-items: center;
+				gap: 8px;
+				padding: 0 22px;
+				border-bottom: 1px solid rgb(255 223 225 / 9%);
+				background: rgb(24 9 13 / 72%);
+				backdrop-filter: blur(24px);
+			}
+
+			.brand-mark {
+				display: grid;
+				width: 26px;
+				height: 26px;
+				place-items: center;
+				border: 1px solid rgb(var(--hub-light-rgb) / 38%);
+				border-radius: 8px;
+				background: linear-gradient(145deg, rgb(var(--hub-light-rgb)), rgb(var(--hub-accent-rgb)) 54%, rgb(var(--hub-deep-rgb)));
+				box-shadow: 0 0 24px rgb(var(--hub-accent-rgb) / 34%);
+			}
+
+			.brand-mark svg {
+				width: 16px;
+			}
+
+			.brand-name {
+				margin-right: 10px;
+				font-size: 13px;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+			}
+
+			.menu-button,
+			.icon-button {
+				border: 0;
+				background: transparent;
+				cursor: pointer;
+			}
+
+			.menu-button {
+				padding: 7px 10px;
+				border-radius: 7px;
+				color: #d7d6ef;
+				font-size: 12px;
+			}
+
+			.menu-button:hover,
+			.icon-button:hover {
+				background: rgb(255 255 255 / 10%);
+			}
+
+			.menu-spacer {
+				flex: 1;
+			}
+
+			.status {
+				display: flex;
+				align-items: center;
+				gap: 16px;
+				color: #f5dfe1;
+				font-size: 11px;
+			}
+
+			.status-item {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				white-space: nowrap;
+			}
+
+			.status svg {
+				width: 14px;
+				height: 14px;
+				stroke: currentColor;
+				stroke-width: 1.7;
+				fill: none;
+			}
+
+			.desktop {
+				position: fixed;
+				inset: 42px 0 0;
+			}
+
+			.desktop::before {
+				position: absolute;
+				inset: 0;
+				opacity: 0.16;
+				background-image:
+					linear-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px),
+					linear-gradient(90deg, rgb(255 255 255 / 7%) 1px, transparent 1px);
+				background-size: 56px 56px;
+				mask-image: radial-gradient(circle at 58% 48%, #000 0 18%, transparent 66%);
+				content: "";
+				pointer-events: none;
+			}
+
+			.desktop-label {
+				position: absolute;
+				top: 35px;
+				right: 42px;
+				text-align: right;
+			}
+
+			.desktop-label span {
+				display: block;
+				color: #f1c7cb;
+				font-size: 11px;
+				letter-spacing: 0.16em;
+				text-transform: uppercase;
+			}
+
+			.desktop-label strong {
+				display: block;
+				margin-top: 6px;
+				font-size: 16px;
+				font-weight: 500;
+			}
+
+			.widgets {
+				position: absolute;
+				top: 64px;
+				left: 42px;
+				display: grid;
+				width: 250px;
+				gap: 14px;
+			}
+
+			.widgets.is-hidden {
+				display: none;
+			}
+
+			.widget {
+				padding: 17px 18px;
+				border: 1px solid var(--line);
+				border-radius: 18px;
+				background: linear-gradient(145deg, rgb(var(--hub-deep-rgb) / 84%), rgb(13 14 31 / 76%));
+				box-shadow: 0 18px 55px rgb(0 0 0 / 20%), inset 0 1px rgb(255 255 255 / 6%);
+				backdrop-filter: blur(20px);
+			}
+
+			.widget-heading {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 10px;
+				color: rgb(var(--hub-light-rgb));
+				font-size: 10px;
+				font-weight: 650;
+				letter-spacing: 0.11em;
+				text-transform: uppercase;
+			}
+
+			.widget-heading .dots {
+				color: #b9858c;
+				font-size: 17px;
+				letter-spacing: 1px;
+				line-height: 0.5;
+			}
+
+			.clock-time {
+				font-size: 40px;
+				font-weight: 300;
+				letter-spacing: -0.07em;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.clock-date {
+				margin-top: 2px;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.weather-summary {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+
+			.weather-icon {
+				color: var(--coral);
+				font-size: 34px;
+				line-height: 1;
+			}
+
+			.temperature {
+				font-size: 33px;
+				font-weight: 300;
+				letter-spacing: -0.06em;
+			}
+
+			.weather-copy {
+				margin-left: auto;
+				color: var(--muted);
+				font-size: 11px;
+				line-height: 1.6;
+				text-align: right;
+			}
+
+			.note {
+				padding: 13px 14px;
+				border-left: 2px solid #ff7b78;
+				border-radius: 3px 9px 9px 3px;
+				background: rgb(255 140 130 / 8%);
+				color: #f3dfe0;
+				font-size: 12px;
+				line-height: 1.6;
+			}
+
+			.note small {
+				display: block;
+				margin-top: 8px;
+				color: #b99195;
+				font-size: 10px;
+			}
+
+			.app-window {
+				position: absolute;
+				top: 11%;
+				left: 51%;
+				width: min(580px, calc(100vw - 360px));
+				min-width: 390px;
+				overflow: hidden;
+				border: 1px solid rgb(255 208 213 / 16%);
+				border-radius: 20px;
+				background:
+					radial-gradient(circle at 86% 12%, rgb(238 73 86 / 14%), transparent 24%),
+					linear-gradient(145deg, rgb(58 16 24 / 94%), rgb(29 10 16 / 94%));
+				box-shadow:
+					0 34px 110px rgb(0 0 0 / 42%),
+					0 0 80px rgb(173 41 58 / 10%),
+					inset 0 1px rgb(255 255 255 / 8%);
+				backdrop-filter: blur(28px);
+				transform: translateX(-18%);
+				transition:
+					opacity 180ms ease,
+					transform 180ms ease;
+			}
+
+			.app-window.hidden {
+				opacity: 0;
+				pointer-events: none;
+				transform: translate(-18%, 14px) scale(0.98);
+			}
+
+			.window-bar {
+				display: flex;
+				height: 44px;
+				align-items: center;
+				gap: 7px;
+				padding: 0 14px;
+				border-bottom: 1px solid rgb(255 255 255 / 7%);
+				background: linear-gradient(180deg, rgb(255 255 255 / 3.5%), transparent);
+			}
+
+			.window-control {
+				width: 11px;
+				height: 11px;
+				padding: 0;
+				border: 0;
+				border-radius: 50%;
+				cursor: pointer;
+			}
+
+			.window-control.close {
+				background: #ff625e;
+			}
+
+			.window-control.minimize {
+				background: #ffbd4f;
+			}
+
+			.window-control.maximize {
+				background: #45c96b;
+			}
+
+			.window-title {
+				margin: 0 auto;
+				padding-right: 43px;
+				color: #f6e8e9;
+				font-size: 12px;
+				font-weight: 600;
+			}
+
+			.window-content {
+				padding: 25px 27px 28px;
+			}
+
+			.welcome-kicker {
+				color: #ff9e9e;
+				font-size: 10px;
+				font-weight: 700;
+				letter-spacing: 0.16em;
+				text-transform: uppercase;
+			}
+
+			.welcome-title {
+				margin: 9px 0 8px;
+				font-size: 29px;
+				font-weight: 550;
+				letter-spacing: -0.045em;
+			}
+
+			.welcome-copy {
+				margin: 0;
+				color: #c6a9ad;
+				font-size: 12px;
+				line-height: 1.7;
+			}
+
+			.hub-hero {
+				position: relative;
+				overflow: hidden;
+				margin-bottom: 17px;
+				min-height: 218px;
+				padding: 14px 18px 17px;
+				border: 1px solid rgb(var(--hub-light-rgb) / 28%);
+				border-radius: 18px;
+				background:
+					linear-gradient(rgb(255 255 255 / 3%) 1px, transparent 1px),
+					linear-gradient(90deg, rgb(255 255 255 / 3%) 1px, transparent 1px),
+					radial-gradient(circle at 82% 48%, rgb(var(--hub-light-rgb) / 18%), transparent 25%),
+					linear-gradient(125deg, rgb(var(--hub-deep-rgb) / 96%), rgb(18 8 12 / 96%));
+				background-size: 22px 22px, 22px 22px, auto, auto;
+				box-shadow:
+					inset 0 1px rgb(255 255 255 / 8%),
+					inset 0 0 32px rgb(var(--hub-accent-rgb) / 8%),
+					0 18px 44px rgb(0 0 0 / 24%);
+				isolation: isolate;
+			}
+
+			.hub-hero::before,
+			.hub-hero::after {
+				position: absolute;
+				content: "";
+			}
+
+			.hub-hero::before {
+				top: 12px;
+				right: 12px;
+				width: 38%;
+				height: calc(100% - 24px);
+				z-index: -1;
+				border-right: 1px solid rgb(var(--hub-light-rgb) / 12%);
+				border-radius: 999px 10px 10px 999px;
+				background:
+					radial-gradient(circle at 60% 52%, rgb(var(--hub-light-rgb) / 55%) 0 1px, transparent 2px),
+					radial-gradient(circle at 60% 52%, transparent 0 29%, rgb(var(--hub-light-rgb) / 18%) 30%, transparent 31%),
+					radial-gradient(circle at 60% 52%, transparent 0 43%, rgb(var(--hub-light-rgb) / 10%) 44%, transparent 45%),
+					radial-gradient(circle at 60% 52%, rgb(var(--hub-accent-rgb) / 28%), transparent 58%);
+				box-shadow: inset 16px 0 40px rgb(var(--hub-accent-rgb) / 8%);
+			}
+
+			.hub-hero::after {
+				top: 43%;
+				right: 19%;
+				z-index: -1;
+				width: 74px;
+				height: 74px;
+				border: 1px solid rgb(var(--hub-light-rgb) / 32%);
+				border-radius: 50%;
+				box-shadow:
+					0 0 0 10px rgb(var(--hub-accent-rgb) / 8%),
+					0 0 34px rgb(var(--hub-light-rgb) / 18%);
+				transform: translate(50%, -50%);
+				animation: hub-orbit 32s linear infinite;
+			}
+
+			.hub-hero-status,
+			.hub-hero-footer {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+			}
+
+			.hub-hero-status {
+				position: relative;
+				z-index: 2;
+				margin-bottom: 21px;
+			}
+
+			.hub-live-badge,
+			.hub-clock-chip {
+				color: rgb(var(--hub-light-rgb));
+				font-size: 9px;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+			}
+
+			.hub-live-badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 7px;
+			}
+
+			.hub-live-badge::before {
+				width: 7px;
+				height: 7px;
+				border-radius: 50%;
+				background: rgb(var(--hub-light-rgb));
+				box-shadow: 0 0 12px rgb(var(--hub-light-rgb) / 75%);
+				content: "";
+				animation: hub-pulse 2s ease-in-out infinite;
+			}
+
+			.hub-clock-chip {
+				color: rgb(255 255 255 / 62%);
+				font-variant-numeric: tabular-nums;
+				letter-spacing: 0.04em;
+			}
+
+			.hub-hero .welcome-kicker {
+				margin-bottom: 4px;
+			}
+
+			.hub-hero .welcome-title {
+				position: relative;
+				z-index: 2;
+				margin: 0 0 7px;
+				font-size: 31px;
+				font-weight: 520;
+				letter-spacing: -0.055em;
+				text-shadow: 0 0 28px rgb(var(--hub-light-rgb) / 12%);
+			}
+
+			.hub-hero .welcome-copy {
+				max-width: 370px;
+				position: relative;
+				z-index: 2;
+			}
+
+			.hub-hero-footer {
+				justify-content: flex-start;
+				position: relative;
+				z-index: 2;
+				margin-top: 20px;
+			}
+
+			.hub-app-count {
+				color: rgb(255 255 255 / 68%);
+				font-size: 10px;
+				font-weight: 600;
+			}
+
+			.hub-search-button {
+				display: inline-flex;
+				align-items: center;
+				gap: 12px;
+				padding: 7px 9px;
+				border: 1px solid rgb(var(--hub-light-rgb) / 24%);
+				border-radius: 8px;
+				background: rgb(var(--hub-accent-rgb) / 22%);
+				color: var(--ink);
+				cursor: pointer;
+				font-size: 10px;
+			}
+
+			.hub-search-button:hover {
+				background: rgb(var(--hub-accent-rgb) / 42%);
+			}
+
+			.hub-search-button kbd {
+				padding: 2px 4px;
+				border: 1px solid rgb(255 255 255 / 18%);
+				border-radius: 4px;
+				color: rgb(255 255 255 / 68%);
+				font: inherit;
+				font-size: 9px;
+			}
+
+			.hub-section-heading {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 8px;
+			}
+
+			.hub-section-heading strong {
+				font-size: 12px;
+				letter-spacing: 0.01em;
+			}
+
+			.hub-section-heading span {
+				color: var(--muted);
+				font-size: 9px;
+				letter-spacing: 0.09em;
+				text-transform: uppercase;
+			}
+
+			.app-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 8px;
+				margin-top: 0;
+			}
+
+			.app-tile {
+				position: relative;
+				display: flex;
+				min-height: 74px;
+				align-items: center;
+				gap: 8px;
+				padding: 10px 11px;
+				overflow: hidden;
+				border: 1px solid rgb(255 211 215 / 13%);
+				border-radius: 12px;
+				background:
+					linear-gradient(90deg, rgb(var(--hub-light-rgb) / 4%) 1px, transparent 1px),
+					linear-gradient(145deg, rgb(237 90 104 / 15%), rgb(169 45 61 / 7%));
+				background-size: 12px 100%, auto;
+				text-align: left;
+				cursor: pointer;
+				transition:
+					background 140ms ease,
+					border-color 140ms ease,
+					transform 140ms ease,
+					box-shadow 140ms ease;
+			}
+
+			.app-tile:nth-child(2) {
+				background: linear-gradient(145deg, rgb(255 158 158 / 16%), rgb(188 63 76 / 8%));
+			}
+
+			.app-tile:nth-child(3) {
+				background: linear-gradient(145deg, rgb(196 49 66 / 24%), rgb(112 24 38 / 10%));
+			}
+
+			.app-tile:nth-child(4) {
+				background: linear-gradient(145deg, rgb(255 111 120 / 18%), rgb(139 31 48 / 12%));
+			}
+
+			.app-tile:nth-child(5) {
+				background: linear-gradient(145deg, rgb(184 55 70 / 22%), rgb(74 19 29 / 14%));
+			}
+
+			.app-tile:nth-child(6) {
+				background: linear-gradient(145deg, rgb(255 130 139 / 14%), rgb(58 16 24 / 18%));
+			}
+
+			.app-tile:hover {
+				transform: translateY(-3px);
+				border-color: rgb(var(--hub-light-rgb) / 48%);
+				background: linear-gradient(145deg, rgb(var(--hub-light-rgb) / 22%), rgb(var(--hub-accent-rgb) / 20%));
+				box-shadow:
+					0 12px 28px rgb(48 8 16 / 24%),
+					inset 0 0 18px rgb(var(--hub-light-rgb) / 5%);
+			}
+
+			.app-tile::after {
+				position: absolute;
+				right: 7px;
+				bottom: 6px;
+				color: rgb(var(--hub-light-rgb) / 28%);
+				font-size: 7px;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+				content: "READY";
+			}
+
+			.app-icon {
+				display: grid;
+				width: 34px;
+				height: 34px;
+				flex: 0 0 34px;
+				place-items: center;
+				border: 1px solid rgb(var(--hub-light-rgb) / 24%);
+				border-radius: 9px;
+				background:
+					radial-gradient(circle at 50% 50%, rgb(var(--hub-light-rgb) / 16%), transparent 58%),
+					rgb(var(--hub-accent-rgb) / 20%);
+				color: #ffe1e3;
+				font-size: 16px;
+				box-shadow: inset 0 0 12px rgb(var(--hub-light-rgb) / 5%);
+			}
+
+			.app-label {
+				color: #f2e1e2;
+				font-size: 10px;
+				font-weight: 550;
+			}
+
+			.app-view {
+				min-height: 285px;
+			}
+
+			.app-view-heading {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 16px;
+			}
+
+			.app-view-heading h2 {
+				margin: 0 0 5px;
+				font-size: 21px;
+				font-weight: 550;
+			}
+
+			.app-view-heading p {
+				margin: 0;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.app-action {
+				padding: 8px 11px;
+				border: 1px solid rgb(255 236 238 / 14%);
+				border-radius: 8px;
+				background: rgb(255 255 255 / 5%);
+				cursor: pointer;
+				font-size: 11px;
+			}
+
+			.app-action:hover {
+				background: rgb(var(--hub-light-rgb) / 12%);
+			}
+
+			.file-list,
+			.settings-list,
+			.gallery-grid,
+			.music-card,
+			.browser-results {
+				margin-top: 18px;
+			}
+
+			.file-list {
+				display: grid;
+				gap: 7px;
+			}
+
+			.file-row {
+				display: grid;
+				grid-template-columns: 32px 1fr auto;
+				align-items: center;
+				gap: 10px;
+				padding: 9px 10px;
+				border: 1px solid rgb(255 255 255 / 7%);
+				border-radius: 9px;
+				background: rgb(255 255 255 / 2%);
+				font-size: 12px;
+			}
+
+			.file-row button {
+				border: 0;
+				background: transparent;
+				color: var(--muted);
+				cursor: pointer;
+			}
+
+			.game-panel {
+				display: grid;
+				justify-items: center;
+				gap: 12px;
+				margin-top: 20px;
+				padding: 22px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 14px;
+				background: linear-gradient(145deg, rgb(169 45 61 / 15%), rgb(58 16 24 / 12%));
+				text-align: center;
+			}
+
+			.game-stats {
+				display: flex;
+				gap: 22px;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.game-stats strong {
+				color: var(--ink);
+			}
+
+			.game-target {
+				width: 128px;
+				height: 128px;
+				border: 1px solid rgb(255 158 158 / 35%);
+				border-radius: 50%;
+				background: radial-gradient(circle at 35% 30%, #ed5a68, #7d2634 72%);
+				box-shadow: 0 10px 28px rgb(48 8 16 / 32%);
+				color: #fff;
+				font-size: 18px;
+				font-weight: 700;
+				cursor: pointer;
+			}
+
+			.game-target:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+
+			.game-message {
+				min-height: 18px;
+				margin: 0;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.browser-bar {
+				display: flex;
+				gap: 8px;
+			}
+
+			.browser-bar input,
+			.note-editor,
+			.search-result input {
+				min-width: 0;
+				flex: 1;
+				padding: 10px 12px;
+				border: 1px solid rgb(255 255 255 / 10%);
+				border-radius: 9px;
+				outline: 0;
+				background: rgb(255 255 255 / 4%);
+				color: var(--ink);
+				font: inherit;
+			}
+
+			.browser-bar input:focus,
+			.note-editor:focus,
+			.search-result input:focus {
+				border-color: rgb(255 130 143 / 45%);
+			}
+
+			.browser-results {
+				padding: 14px;
+				border-radius: 10px;
+				background: rgb(255 255 255 / 3%);
+				color: var(--muted);
+				font-size: 12px;
+				line-height: 1.7;
+			}
+
+			.browser-frame {
+				width: 100%;
+				height: 220px;
+				margin-top: 14px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 10px;
+				background: #fff;
+			}
+
+			.app-window.browser-mode {
+				top: 6%;
+				left: 50%;
+				width: min(920px, calc(100vw - 300px));
+				min-height: 560px;
+				border-color: rgb(255 255 255 / 10%);
+				border-radius: 12px;
+				background: #17191d;
+				transform: translateX(-50%);
+			}
+
+			.app-window.browser-mode .window-bar {
+				height: 38px;
+				padding-left: 12px;
+				background: #24262d;
+			}
+
+			.app-window.browser-mode .window-content {
+				padding: 0;
+			}
+
+			.browser-shell {
+				display: grid;
+				grid-template-columns: 52px minmax(0, 1fr);
+				min-height: 522px;
+				background: #17191d;
+			}
+
+			.browser-sidebar {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 7px;
+				padding: 9px 7px;
+				border-right: 1px solid rgb(255 255 255 / 7%);
+				background: #202229;
+			}
+
+			.browser-sidebar button,
+			.browser-nav-button,
+			.browser-menu-button {
+				display: grid;
+				width: 34px;
+				height: 34px;
+				padding: 0;
+				place-items: center;
+				border: 0;
+				border-radius: 7px;
+				background: transparent;
+				color: #bfc4cf;
+				cursor: pointer;
+			}
+
+			.browser-sidebar button:hover,
+			.browser-nav-button:hover,
+			.browser-menu-button:hover {
+				background: rgb(255 255 255 / 8%);
+				color: #fff;
+			}
+
+			.browser-sidebar .redshift-logo {
+				margin-bottom: 3px;
+				background: transparent;
+				box-shadow: none;
+			}
+
+			.browser-sidebar .redshift-logo::before {
+				width: 22px;
+				height: 26px;
+				border: 3px solid #ff3047;
+				border-radius: 48% 48% 50% 50%;
+				background:
+					radial-gradient(ellipse at 50% 52%, #ff6171 0 18%, transparent 19%),
+					radial-gradient(ellipse at 50% 52%, #a60020 0 66%, #ef183b 67% 100%);
+				box-shadow:
+					inset 2px 0 4px rgb(255 190 196 / 28%),
+					0 3px 10px rgb(234 18 57 / 24%);
+				content: "";
+			}
+
+			.browser-sidebar .browser-sidebar-spacer {
+				flex: 1;
+			}
+
+			.browser-main {
+				min-width: 0;
+				overflow: hidden;
+				border-radius: 0 0 12px 0;
+				background: #1d2026;
+			}
+
+			.browser-tabs {
+				display: flex;
+				height: 40px;
+				align-items: flex-end;
+				gap: 3px;
+				padding: 5px 8px 0;
+				background: #24262d;
+			}
+
+			.browser-tab {
+				position: relative;
+				display: flex;
+				min-width: 0;
+				width: 180px;
+				height: 34px;
+				align-items: center;
+				gap: 8px;
+				padding: 0 11px;
+				border: 0;
+				border-radius: 8px 8px 2px 2px;
+				background: #30333b;
+				color: #dfe2e8;
+				cursor: pointer;
+				font-size: 11px;
+			}
+
+			.browser-tab.active {
+				background: #1d2026;
+			}
+
+			.browser-tab-favicon {
+				display: grid;
+				width: 18px;
+				height: 20px;
+				flex: 0 0 auto;
+				place-items: center;
+				border: 2px solid #f72b43;
+				border-radius: 46% 46% 50% 50%;
+				background: radial-gradient(ellipse, #ad0826 0 55%, #f52a43 56% 100%);
+				color: #fff;
+				font-size: 9px;
+				font-weight: 800;
+			}
+
+			.browser-tab-title {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.browser-tab-close {
+				margin-left: auto;
+				border: 0;
+				background: transparent;
+				color: #9297a3;
+				cursor: pointer;
+				font-size: 14px;
+				line-height: 1;
+			}
+
+			.browser-tab-close:hover {
+				color: #fff;
+			}
+
+			.browser-tab-new {
+				width: 29px;
+				height: 29px;
+				flex: 0 0 auto;
+				border: 0;
+				border-radius: 7px;
+				background: transparent;
+				color: #adb2bd;
+				cursor: pointer;
+			}
+
+			.browser-tab-new:hover {
+				background: rgb(255 255 255 / 8%);
+			}
+
+			.browser-toolbar {
+				display: grid;
+				grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+				align-items: center;
+				gap: 4px;
+				height: 48px;
+				padding: 7px 9px;
+				border-bottom: 1px solid rgb(255 255 255 / 6%);
+				background: #1d2026;
+			}
+
+			.browser-nav-button,
+			.browser-menu-button {
+				width: 30px;
+				height: 30px;
+				font-size: 16px;
+			}
+
+			.browser-bar {
+				grid-column: 3;
+				gap: 0;
+			}
+
+			.browser-address-wrap {
+				display: flex;
+				min-width: 0;
+				flex: 1;
+				align-items: center;
+				height: 34px;
+				border: 1px solid rgb(255 255 255 / 7%);
+				border-radius: 17px;
+				background: #121318;
+			}
+
+			.browser-address-wrap:focus-within {
+				border-color: rgb(255 91 112 / 55%);
+				box-shadow: 0 0 0 2px rgb(255 62 93 / 8%);
+			}
+
+			.browser-address-wrap .browser-lock {
+				padding-left: 11px;
+				color: #8790a1;
+				font-size: 10px;
+			}
+
+			.browser-address-wrap input {
+				width: 100%;
+				height: 30px;
+				padding: 0 10px 0 7px;
+				border: 0;
+				background: transparent;
+				color: #eef0f5;
+				font-size: 12px;
+				outline: 0;
+			}
+
+			.browser-workspace {
+				position: relative;
+				min-height: 434px;
+				background:
+					radial-gradient(circle at 82% 18%, rgb(206 32 76 / 18%), transparent 20%),
+					radial-gradient(circle at 12% 92%, rgb(111 47 255 / 9%), transparent 26%),
+					linear-gradient(145deg, #1d2026, #17191d);
+			}
+
+			.browser-results {
+				margin: 0;
+				padding: 58px 64px 34px;
+				border-radius: 0;
+				background: transparent;
+			}
+
+			.browser-speed-heading {
+				margin: 0 0 20px;
+				text-align: center;
+			}
+
+			.browser-speed-heading strong {
+				display: block;
+				color: #f1f2f5;
+				font-size: 22px;
+				letter-spacing: -0.02em;
+			}
+
+			.browser-speed-heading span {
+				display: block;
+				margin-top: 5px;
+				color: #8f96a5;
+				font-size: 11px;
+			}
+
+			.browser-google-search {
+				display: grid;
+				gap: 14px;
+				max-width: 520px;
+				margin: 0 auto;
+				padding: 24px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 14px;
+				background: rgb(255 255 255 / 3%);
+				text-align: center;
+			}
+
+			.browser-google-search p {
+				margin: 0;
+				color: #c4c8d1;
+				font-size: 13px;
+			}
+
+			.browser-google-search a {
+				justify-self: center;
+				padding: 9px 14px;
+				border-radius: 8px;
+				background: #4285f4;
+				color: white;
+				font-size: 12px;
+				font-weight: 600;
+				text-decoration: none;
+			}
+
+			.browser-google-search a:hover {
+				background: #5a95f5;
+			}
+
+			.browser-speed-dial {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 14px;
+				max-width: 620px;
+				margin: 0 auto;
+			}
+
+			.speed-card {
+				display: flex;
+				height: 112px;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 9px;
+				border: 1px solid rgb(255 255 255 / 6%);
+				border-radius: 12px;
+				background: rgb(255 255 255 / 3%);
+				color: #dfe2e8;
+				cursor: pointer;
+			}
+
+			.speed-card:hover {
+				border-color: rgb(255 101 124 / 32%);
+				background: rgb(255 255 255 / 6%);
+				transform: translateY(-2px);
+			}
+
+			.speed-card-icon {
+				display: grid;
+				width: 38px;
+				height: 38px;
+				place-items: center;
+				border-radius: 10px;
+				background: #303440;
+				font-size: 15px;
+				font-weight: 800;
+			}
+
+			.speed-card:nth-child(1) .speed-card-icon {
+				background: #111;
+			}
+
+			.speed-card:nth-child(2) .speed-card-icon {
+				background: #ff0033;
+			}
+
+			.speed-card:nth-child(3) .speed-card-icon {
+				background: #0f8cff;
+			}
+
+			.speed-card:nth-child(4) .speed-card-icon {
+				background: #ff8c00;
+			}
+
+			.speed-card-label {
+				font-size: 11px;
+			}
+
+			.browser-frame {
+				height: 434px;
+				margin: 0;
+				border: 0;
+				border-radius: 0;
+			}
+
+			.browser-open-button {
+				display: grid;
+				width: 30px;
+				height: 30px;
+				place-items: center;
+				border: 0;
+				border-radius: 7px;
+				background: transparent;
+				color: #bfc4cf;
+				cursor: pointer;
+				font-size: 15px;
+			}
+
+			.browser-open-button:hover {
+				background: rgb(255 255 255 / 8%);
+				color: #fff;
+			}
+
+			.note-editor {
+				width: 100%;
+				min-height: 190px;
+				margin-top: 18px;
+				resize: vertical;
+				line-height: 1.7;
+			}
+
+			.music-card {
+				display: grid;
+				grid-template-columns: 74px 1fr;
+				align-items: center;
+				gap: 16px;
+			}
+
+			.music-library {
+				display: grid;
+				grid-template-columns: minmax(0, 1.2fr) minmax(150px, 0.8fr);
+				gap: 10px;
+				margin-top: 14px;
+			}
+
+			.music-app {
+				overflow: hidden;
+			}
+
+			.music-nav {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				margin: 14px 0 12px;
+			}
+
+			.music-nav button {
+				padding: 7px 12px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 999px;
+				background: rgb(255 255 255 / 5%);
+				color: #d8c5c8;
+				cursor: pointer;
+				font-size: 11px;
+			}
+
+			.music-nav button.active,
+			.music-nav button:hover {
+				border-color: rgb(255 255 255 / 12%);
+				background: #f1f1f2;
+				color: #17171a;
+			}
+
+			.music-feature {
+				display: grid;
+				grid-template-columns: 112px 1fr;
+				align-items: center;
+				gap: 16px;
+				min-height: 112px;
+				padding: 14px;
+				border-radius: 14px;
+				background:
+					radial-gradient(circle at 82% 18%, rgb(255 255 255 / 12%), transparent 24%),
+					linear-gradient(120deg, #6f1725 0%, #b52d3e 55%, #e46974 100%);
+			}
+
+			.music-feature-art {
+				position: relative;
+				width: 112px;
+				height: 84px;
+				border-radius: 10px;
+				background:
+					radial-gradient(circle at 50% 50%, transparent 0 16%, rgb(255 255 255 / 70%) 17% 19%, transparent 20%),
+					linear-gradient(145deg, #ffb0a8 0 28%, #b52d3e 29% 58%, #321018 59%);
+				box-shadow: 0 10px 30px rgb(38 5 12 / 38%);
+			}
+
+			.music-feature-copy span {
+				color: rgb(255 255 255 / 72%);
+				font-size: 9px;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+			}
+
+			.music-feature-copy h3 {
+				margin: 5px 0 4px;
+				font-size: 18px;
+			}
+
+			.music-feature-copy p {
+				margin: 0 0 10px;
+				color: rgb(255 255 255 / 76%);
+				font-size: 10px;
+			}
+
+			.music-feature-copy button {
+				padding: 7px 12px;
+				border: 0;
+				border-radius: 999px;
+				background: #fff;
+				color: #1b1516;
+				cursor: pointer;
+				font-size: 10px;
+				font-weight: 700;
+			}
+
+			.music-section-heading {
+				display: flex;
+				align-items: end;
+				justify-content: space-between;
+				margin: 15px 0 8px;
+			}
+
+			.music-section-heading h3 {
+				margin: 0;
+				font-size: 14px;
+			}
+
+			.music-section-heading button {
+				border: 0;
+				background: transparent;
+				color: #df9ba2;
+				cursor: pointer;
+				font-size: 10px;
+			}
+
+			.music-recommendations {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 8px;
+			}
+
+			.music-recommendation {
+				min-width: 0;
+				padding: 7px;
+				border: 1px solid rgb(255 255 255 / 7%);
+				border-radius: 10px;
+				background: rgb(255 255 255 / 3%);
+				color: var(--ink);
+				cursor: pointer;
+				text-align: left;
+			}
+
+			.music-recommendation:hover {
+				background: rgb(255 126 138 / 10%);
+			}
+
+			.music-recommendation-art {
+				position: relative;
+				height: 54px;
+				margin-bottom: 7px;
+				border-radius: 7px;
+				background: linear-gradient(145deg, #ffb09f, #7d2634);
+			}
+
+			.music-recommendation:nth-child(2) .music-recommendation-art {
+				background: linear-gradient(145deg, #4b1320, #cf5361);
+			}
+
+			.music-recommendation:nth-child(3) .music-recommendation-art {
+				background: linear-gradient(145deg, #d99395, #5d1b27);
+			}
+
+			.music-recommendation:nth-child(4) .music-recommendation-art {
+				background: linear-gradient(145deg, #a72d3d, #260d13);
+			}
+
+			.music-recommendation strong,
+			.music-recommendation small {
+				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.music-recommendation strong {
+				font-size: 10px;
+			}
+
+			.music-recommendation small {
+				margin-top: 3px;
+				color: var(--muted);
+				font-size: 9px;
+			}
+
+			.music-genres {
+				display: grid;
+				grid-template-columns: repeat(6, minmax(0, 1fr));
+				gap: 7px;
+				margin-top: 10px;
+			}
+
+			.music-genre {
+				min-height: 42px;
+				padding: 8px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 9px;
+				background: linear-gradient(145deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%));
+				color: #f6e8ea;
+				cursor: pointer;
+				font-size: 9px;
+				font-weight: 700;
+				text-align: left;
+			}
+
+			.music-genre:nth-child(2) {
+				background: linear-gradient(145deg, #6d2632, #2a1117);
+			}
+
+			.music-genre:nth-child(3) {
+				background: linear-gradient(145deg, #b74a58, #54202a);
+			}
+
+			.music-genre:nth-child(4) {
+				background: linear-gradient(145deg, #85313f, #35131a);
+			}
+
+			.music-genre:nth-child(5) {
+				background: linear-gradient(145deg, #d47479, #74313a);
+			}
+
+			.music-genre:nth-child(6) {
+				background: linear-gradient(145deg, #4f1923, #220d12);
+			}
+
+			@media (max-width: 760px) {
+				.music-recommendations {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+
+				.music-genres {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+			}
+
+			.music-player,
+			.music-playlist {
+				border: 1px solid rgb(255 255 255 / 7%);
+				border-radius: 12px;
+				background: rgb(255 255 255 / 2.5%);
+			}
+
+			.music-player {
+				padding: 12px;
+			}
+
+			.music-playlist {
+				max-height: 215px;
+				overflow: auto;
+				padding: 6px;
+			}
+
+			.music-playlist::-webkit-scrollbar {
+				width: 5px;
+			}
+
+			.music-playlist::-webkit-scrollbar-thumb {
+				border-radius: 99px;
+				background: rgb(169 45 61 / 35%);
+			}
+
+			.music-search {
+				width: 100%;
+				margin-bottom: 6px;
+				padding: 8px 10px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 8px;
+				outline: 0;
+				background: rgb(255 255 255 / 4%);
+				color: var(--ink);
+				font: inherit;
+				font-size: 11px;
+			}
+
+			.music-search:focus {
+				border-color: rgb(169 45 61 / 45%);
+			}
+
+			.track-row {
+				display: grid;
+				width: 100%;
+				grid-template-columns: 24px 1fr auto;
+				align-items: center;
+				gap: 7px;
+				padding: 7px 8px;
+				border: 0;
+				border-radius: 8px;
+				background: transparent;
+				color: var(--ink);
+				cursor: pointer;
+				text-align: left;
+				font-size: 11px;
+			}
+
+			.track-row:hover,
+			.track-row.active {
+				background: rgb(169 45 61 / 12%);
+			}
+
+			.track-row.active {
+				color: #ffbfc4;
+			}
+
+			.track-row small {
+				color: var(--muted);
+				font-size: 9px;
+			}
+
+			.music-volume {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-top: 10px;
+				color: var(--muted);
+				font-size: 11px;
+			}
+
+			.music-volume input {
+				width: 92px;
+				accent-color: #a92d3d;
+			}
+
+			.album-art {
+				display: grid;
+				width: 74px;
+				height: 74px;
+				place-items: center;
+				border-radius: 12px;
+				background:
+					radial-gradient(circle at 50% 50%, #2c171e 0 13%, #ff9e9e 14% 22%, transparent 23%),
+					linear-gradient(145deg, #ff7b83, #642135);
+				font-size: 24px;
+			}
+
+			.music-track {
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			.music-artist {
+				margin-top: 3px;
+				color: var(--muted);
+				font-size: 11px;
+			}
+
+			.music-controls {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-top: 13px;
+			}
+
+			.music-controls button {
+				width: 30px;
+				height: 30px;
+				border: 1px solid rgb(255 255 255 / 10%);
+				border-radius: 50%;
+				background: rgb(255 255 255 / 5%);
+				cursor: pointer;
+			}
+
+			.music-progress {
+				height: 4px;
+				margin-top: 13px;
+				overflow: hidden;
+				border-radius: 99px;
+				background: rgb(255 255 255 / 8%);
+			}
+
+			.music-progress span {
+				display: block;
+				width: 36%;
+				height: 100%;
+				border-radius: inherit;
+				background: linear-gradient(90deg, #ff7581, #ffb18e);
+			}
+
+			.gallery-grid {
+				grid-template-columns: repeat(3, 1fr);
+				gap: 8px;
+				display: grid;
+			}
+
+			.gallery-item {
+				min-height: 92px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 10px;
+				background:
+					radial-gradient(circle at 70% 24%, rgb(255 255 255 / 38%) 0 3%, transparent 4%),
+					linear-gradient(145deg, #7d3344, #29151d 60%, #c35b6a);
+			}
+
+			.gallery-item:nth-child(2) {
+				background: linear-gradient(145deg, #2e1a24, #bc5765);
+			}
+
+			.gallery-item:nth-child(3) {
+				background: linear-gradient(145deg, #d68c84, #3b1a25 70%);
+			}
+
+			.movie-toolbar {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 104px 104px;
+				gap: 8px;
+				margin: 14px 0 10px;
+			}
+
+			.movie-toolbar input,
+			.movie-toolbar select {
+				min-width: 0;
+				padding: 9px 10px;
+				border: 1px solid rgb(255 255 255 / 10%);
+				border-radius: 8px;
+				background: rgb(255 255 255 / 4%);
+				color: var(--ink);
+				font: inherit;
+				font-size: 11px;
+			}
+
+			.movie-toolbar input:focus,
+			.movie-toolbar select:focus {
+				border-color: rgb(var(--hub-light-rgb) / 45%);
+				outline: 0;
+			}
+
+			.movie-grid {
+				display: grid;
+				max-height: 220px;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 8px;
+				overflow: auto;
+			}
+
+			.movie-card {
+				display: grid;
+				min-width: 0;
+				grid-template-columns: 42px minmax(0, 1fr);
+				align-items: center;
+				gap: 9px;
+				padding: 8px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 9px;
+				background: rgb(255 255 255 / 3%);
+				cursor: pointer;
+				text-align: left;
+			}
+
+			.movie-card:hover,
+			.movie-card.active {
+				border-color: rgb(var(--hub-light-rgb) / 42%);
+				background: rgb(var(--hub-accent-rgb) / 16%);
+			}
+
+			.movie-poster {
+				display: grid;
+				width: 42px;
+				height: 54px;
+				place-items: center;
+				border-radius: 6px;
+				background: linear-gradient(145deg, #d47479, #3a1018);
+				color: #fff;
+				font-size: 17px;
+			}
+
+			.movie-card:nth-child(3n + 2) .movie-poster {
+				background: linear-gradient(145deg, #79a8c6, #182f43);
+			}
+
+			.movie-card:nth-child(3n) .movie-poster {
+				background: linear-gradient(145deg, #bba06c, #49351e);
+			}
+
+			.movie-card-copy {
+				display: grid;
+				min-width: 0;
+				gap: 4px;
+			}
+
+			.movie-card-copy strong {
+				overflow: hidden;
+				font-size: 11px;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.movie-card-copy small {
+				color: var(--muted);
+				font-size: 9px;
+			}
+
+			.movie-details {
+				margin-top: 12px;
+				padding: 12px;
+				border: 1px solid rgb(255 255 255 / 8%);
+				border-radius: 10px;
+				background: rgb(255 255 255 / 3%);
+			}
+
+			.movie-details h3 {
+				margin: 0 0 5px;
+				font-size: 14px;
+			}
+
+			.movie-details p {
+				margin: 0;
+				color: var(--muted);
+				font-size: 11px;
+				line-height: 1.5;
+			}
+
+			.catalog-watch-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				margin-top: 9px;
+				color: rgb(var(--hub-light-rgb));
+				font-size: 11px;
+				font-weight: 650;
+				text-decoration: none;
+			}
+
+			.catalog-watch-link:hover {
+				text-decoration: underline;
+			}
+
+			.catalog-watch-note {
+				margin-top: 4px !important;
+				font-size: 9px !important;
+			}
+
+			.movie-empty {
+				grid-column: 1 / -1;
+				margin: 8px;
+				color: var(--muted);
+				font-size: 11px;
+			}
+
+			.settings-list {
+				display: grid;
+				gap: 8px;
+			}
+
+			.setting-row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 11px 12px;
+				border: 1px solid rgb(255 255 255 / 7%);
+				border-radius: 9px;
+				font-size: 12px;
+			}
+
+			.setting-row input {
+				accent-color: rgb(var(--hub-accent-rgb));
+			}
+
+			.setting-row select {
+				max-width: 150px;
+				padding: 6px 8px;
+				border: 1px solid rgb(255 255 255 / 12%);
+				border-radius: 7px;
+				background: #211016;
+				color: var(--ink);
+				font: inherit;
+			}
+
+			.dock-wrap {
+				position: fixed;
+				z-index: 25;
+				right: 0;
+				bottom: 19px;
+				left: 0;
+				display: flex;
+				justify-content: center;
+				pointer-events: none;
+			}
+
+			.dock {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 9px 11px;
+				border: 1px solid rgb(255 222 225 / 16%);
+				border-radius: 21px;
+				background: rgb(35 14 18 / 78%);
+				box-shadow:
+					0 16px 48px rgb(0 0 0 / 32%),
+					0 0 35px rgb(169 45 61 / 8%),
+					inset 0 1px rgb(255 255 255 / 8%);
+				backdrop-filter: blur(25px);
+				pointer-events: auto;
+			}
+
+			.dock-button {
+				position: relative;
+				display: grid;
+				width: 46px;
+				height: 46px;
+				place-items: center;
+				padding: 0;
+				border: 1px solid rgb(255 255 255 / 10%);
+				border-radius: 15px;
+				background: linear-gradient(145deg, #5d1b27, #260d13);
+				color: #ffe8e9;
+				font-size: 20px;
+				cursor: pointer;
+				transition:
+					transform 150ms ease,
+					filter 150ms ease;
+			}
+
+			.dock-button:hover {
+				transform: translateY(-6px) scale(1.09);
+				filter: brightness(1.24);
+			}
+
+			.dock-button.primary {
+				background: linear-gradient(145deg, #d47479, #7d2634 58%, #3a1018);
+				box-shadow: 0 6px 22px rgb(169 45 61 / 38%);
+			}
+
+			.dock-button::after {
+				position: absolute;
+				bottom: -5px;
+				width: 4px;
+				height: 4px;
+				border-radius: 50%;
+				background: #ff9aa1;
+				opacity: 0;
+				content: "";
+			}
+
+			.dock-button.active::after {
+				opacity: 1;
+			}
+
+			.dock-divider {
+				width: 1px;
+				height: 32px;
+				margin: 0 2px;
+				background: rgb(255 255 255 / 16%);
+			}
+
+			.search-overlay {
+				position: fixed;
+				z-index: 40;
+				inset: 0;
+				display: grid;
+				place-items: start center;
+				padding-top: min(18vh, 160px);
+				background: rgb(12 7 9 / 62%);
+				backdrop-filter: blur(8px);
+			}
+
+			.search-overlay[hidden] {
+				display: none;
+			}
+
+			.search-panel {
+				width: min(520px, calc(100vw - 32px));
+				padding: 18px;
+				border: 1px solid rgb(255 236 238 / 17%);
+				border-radius: 15px;
+				background: #24161b;
+				box-shadow: 0 30px 100px rgb(0 0 0 / 50%);
+			}
+
+			.search-panel input {
+				width: 100%;
+				padding: 12px 4px 16px;
+				border: 0;
+				border-bottom: 1px solid rgb(255 255 255 / 12%);
+				outline: 0;
+				background: transparent;
+				color: var(--ink);
+				font: inherit;
+				font-size: 19px;
+			}
+
+			.search-hint {
+				margin: 13px 4px 2px;
+				color: #b9959a;
+				font-size: 11px;
+			}
+
+			.toast {
+				position: fixed;
+				z-index: 50;
+				right: 24px;
+				bottom: 102px;
+				padding: 11px 15px;
+				border: 1px solid rgb(255 229 232 / 17%);
+				border-radius: 10px;
+				background: rgb(41 22 29 / 92%);
+				box-shadow: 0 12px 35px rgb(0 0 0 / 25%);
+				color: #ffe8e9;
+				font-size: 12px;
+				opacity: 0;
+				transform: translateY(8px);
+				transition:
+					opacity 160ms ease,
+					transform 160ms ease;
+				pointer-events: none;
+			}
+
+			.toast.show {
+				opacity: 1;
+				transform: translateY(0);
+			}
+
+			.intro-screen {
+				position: fixed;
+				inset: 0;
+				width: 100vw;
+				max-width: none;
+				height: 100vh;
+				max-height: none;
+				margin: 0;
+				padding: 24px;
+				overflow: auto;
+				border: 0;
+				color: var(--ink);
+				background:
+					radial-gradient(circle at 50% 40%, rgb(var(--hub-accent-rgb) / 22%), transparent 34%),
+					radial-gradient(circle at 50% 100%, rgb(var(--hub-deep-rgb) / 55%), transparent 55%),
+					#10080b;
+			}
+
+			.intro-screen::backdrop {
+				background: #10080b;
+			}
+
+			.intro-screen[open] {
+				display: grid;
+				place-items: center;
+			}
+
+			.intro-content {
+				position: relative;
+				width: min(620px, 100%);
+				padding: clamp(24px, 6vw, 58px);
+				overflow: hidden;
+				border: 1px solid rgb(var(--hub-light-rgb) / 18%);
+				border-radius: 26px;
+				background:
+					linear-gradient(145deg, rgb(255 255 255 / 5%), transparent 52%),
+					rgb(28 12 18 / 76%);
+				box-shadow: 0 32px 120px rgb(0 0 0 / 46%), inset 0 1px rgb(255 255 255 / 8%);
+				text-align: center;
+				backdrop-filter: blur(26px);
+				isolation: isolate;
+			}
+
+			.intro-content::before,
+			.intro-content::after {
+				position: absolute;
+				z-index: -1;
+				top: 50%;
+				left: 50%;
+				width: min(76vw, 470px);
+				aspect-ratio: 1;
+				border: 1px solid rgb(var(--hub-light-rgb) / 12%);
+				border-radius: 50%;
+				content: "";
+				transform: translate(-50%, -50%);
+			}
+
+			.intro-content::after {
+				width: min(58vw, 360px);
+				border-color: rgb(var(--hub-accent-rgb) / 18%);
+				animation: hub-orbit 60s linear infinite;
+			}
+
+			.intro-logo {
+				display: grid;
+				width: 58px;
+				height: 58px;
+				margin: 0 auto 20px;
+				place-items: center;
+				border: 1px solid rgb(var(--hub-light-rgb) / 38%);
+				border-radius: 18px;
+				background: linear-gradient(145deg, rgb(var(--hub-light-rgb)), rgb(var(--hub-accent-rgb)) 58%, rgb(var(--hub-deep-rgb)));
+				box-shadow: 0 0 38px rgb(var(--hub-accent-rgb) / 45%);
+			}
+
+			.intro-logo svg {
+				width: 30px;
+				height: 30px;
+			}
+
+			.intro-eyebrow {
+				color: rgb(var(--hub-light-rgb));
+				font-size: 10px;
+				font-weight: 750;
+				letter-spacing: 0.2em;
+				text-transform: uppercase;
+			}
+
+			.intro-title {
+				margin: 13px 0 10px;
+				font-size: clamp(34px, 7vw, 58px);
+				font-weight: 600;
+				letter-spacing: -0.06em;
+				line-height: 1.04;
+			}
+
+			.intro-copy {
+				max-width: 410px;
+				margin: 0 auto;
+				color: #c6a9ad;
+				font-size: 14px;
+				line-height: 1.7;
+			}
+
+			.intro-highlights {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 8px;
+				margin: 24px 0;
+			}
+
+			.intro-highlights span {
+				padding: 7px 10px;
+				border: 1px solid rgb(255 255 255 / 10%);
+				border-radius: 999px;
+				background: rgb(255 255 255 / 4%);
+				color: #e8dadd;
+				font-size: 10px;
+			}
+
+			.intro-actions {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 12px;
+			}
+
+			.intro-launch,
+			.intro-skip {
+				min-height: 42px;
+				padding: 0 17px;
+				border-radius: 10px;
+				cursor: pointer;
+				font: inherit;
+				font-size: 12px;
+				font-weight: 650;
+			}
+
+			.intro-launch {
+				border: 1px solid rgb(var(--hub-light-rgb) / 40%);
+				background: linear-gradient(145deg, rgb(var(--hub-light-rgb) / 60%), rgb(var(--hub-accent-rgb) / 90%));
+				box-shadow: 0 8px 26px rgb(var(--hub-accent-rgb) / 30%);
+				color: #fff;
+			}
+
+			.intro-launch:hover {
+				filter: brightness(1.12);
+				transform: translateY(-2px);
+			}
+
+			.intro-skip {
+				border: 1px solid rgb(255 255 255 / 12%);
+				background: rgb(255 255 255 / 3%);
+				color: #e2d4d7;
+			}
+
+			.intro-skip:hover {
+				background: rgb(255 255 255 / 8%);
+			}
+
+			@keyframes hub-pulse {
+				0%,
+				100% {
+					opacity: 0.65;
+					transform: scale(0.9);
+				}
+
+				50% {
+					opacity: 1;
+					transform: scale(1.15);
+				}
+			}
+
+			@keyframes hub-orbit {
+				from {
+					transform: rotate(0);
+				}
+
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			@media (max-width: 760px) {
+				.intro-content {
+					padding: 32px 22px;
+				}
+
+				.menu-bar {
+					padding: 0 12px;
+				}
+
+				.menu-button,
+				.desktop-label {
+					display: none;
+				}
+
+				.status {
+					gap: 10px;
+				}
+
+				.status-item.optional {
+					display: none;
+				}
+
+				.widgets {
+					top: 17px;
+					left: 14px;
+					width: min(230px, calc(100vw - 28px));
+					gap: 9px;
+				}
+
+				.widget {
+					padding: 13px 15px;
+					border-radius: 14px;
+				}
+
+				.widget-note {
+					display: none;
+				}
+
+				.clock-time {
+					font-size: 34px;
+				}
+
+				.app-window {
+					top: auto;
+					bottom: 95px;
+					left: 50%;
+					width: min(560px, calc(100vw - 24px));
+					min-width: 0;
+					transform: translateX(-50%);
+				}
+
+				.app-window.hidden {
+					transform: translate(-50%, 14px) scale(0.98);
+				}
+
+				.app-window.browser-mode {
+					top: auto;
+					width: min(560px, calc(100vw - 24px));
+				}
+
+				.browser-shell {
+					grid-template-columns: 42px minmax(0, 1fr);
+				}
+
+				.browser-speed-dial {
+					grid-template-columns: repeat(2, 1fr);
+				}
+
+				.browser-results {
+					padding: 22px;
+				}
+
+				.browser-speed-heading {
+					margin-bottom: 12px;
+				}
+
+				.window-content {
+					padding: 20px;
+				}
+
+				.app-grid {
+					gap: 7px;
+					margin-top: 15px;
+				}
+
+				.app-tile {
+					min-height: 70px;
+					padding: 10px;
+				}
+
+				.app-grid {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+
+				.music-library {
+					grid-template-columns: 1fr;
+				}
+
+				.music-playlist {
+					max-height: 110px;
+				}
+
+				.dock-wrap {
+					bottom: 12px;
+				}
+
+				.dock {
+					gap: 6px;
+					padding: 7px;
+					border-radius: 16px;
+				}
+
+				.dock-button {
+					width: 42px;
+					height: 42px;
+					border-radius: 12px;
+					font-size: 18px;
+				}
+			}
+
+			@media (max-width: 390px) {
+				.app-grid {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+
+				.app-tile {
+					min-height: 64px;
+				}
+
+				.app-icon {
+					width: 29px;
+					height: 29px;
+				}
+
+				.dock {
+					gap: 4px;
+				}
+
+				.dock-button {
+					width: 38px;
+					height: 38px;
+				}
+			}
+
+			@media (max-width: 500px) {
+				.movie-toolbar {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+
+				.movie-toolbar input {
+					grid-column: 1 / -1;
+				}
+			}
+
+			@media (max-width: 420px) {
+				.intro-actions {
+					flex-direction: column;
+				}
+
+				.intro-launch,
+				.intro-skip {
+					width: 100%;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				*,
+				*::before,
+				*::after {
+					scroll-behavior: auto !important;
+					transition-duration: 0.01ms !important;
+					animation-duration: 0.01ms !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header class="menu-bar">
+			<div class="brand-mark" aria-hidden="true">
+				<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8">
+					<path d="M12 2.8 14.2 9.8 21.2 12l-7 2.2-2.2 7-2.2-7-7-2.2 7-2.2L12 2.8Z" />
+				</svg>
+			</div>
+			<span class="brand-name">Redshift</span>
+			<button class="menu-button" data-action="home">Desktop</button>
+			<button class="menu-button" data-action="apps">Applications</button>
+			<button class="menu-button" data-action="search">Search</button>
+			<div class="menu-spacer"></div>
+			<div class="status">
+				<span class="status-item optional" aria-label="Wi-Fi connected">
+					<svg viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a3.5 3.5 0 0 1 4 0M12 20h.01" /></svg>
+				</span>
+				<span class="status-item optional" aria-label="Battery 86%">
+					<svg viewBox="0 0 24 24"><rect x="3" y="7" width="17" height="10" rx="2" /><path d="M22 10v4M7 10v4m4-4v4m4-4v4" /></svg>
+				</span>
+				<span class="status-item" id="menubar-clock"></span>
+			</div>
+		</header>
+
+		<main class="desktop">
+			<div class="desktop-label">
+				<span>Personal workspace</span>
+				<strong>Friday, October 24</strong>
+			</div>
+
+			<aside class="widgets" aria-label="Desktop widgets">
+				<section class="widget">
+					<div class="widget-heading">Local time <span class="dots">···</span></div>
+					<div class="clock-time" id="widget-clock">09:41</div>
+					<div class="clock-date" id="widget-date">Friday, October 24</div>
+				</section>
+				<section class="widget">
+					<div class="widget-heading">Weather <span class="dots">···</span></div>
+					<div class="weather-summary">
+						<span class="weather-icon" aria-hidden="true">☼</span>
+						<span class="temperature">18°</span>
+						<span class="weather-copy">Mostly clear<br />Feels like 17°</span>
+					</div>
+				</section>
+				<section class="widget widget-note">
+					<div class="widget-heading">Quick note <span class="dots">···</span></div>
+					<div class="note" id="quick-note" role="textbox" aria-label="Quick note">
+						<span id="quick-note-text" contenteditable="true" spellcheck="true">Make room for the things that make you feel alive.</span>
+						<small id="quick-note-status">Saved just now</small>
+					</div>
+				</section>
+			</aside>
+
+			<section class="app-window" id="home-window" aria-label="Welcome window">
+				<div class="window-bar">
+					<button class="window-control close" aria-label="Close window" data-action="close"></button>
+					<button class="window-control minimize" aria-label="Minimize window" data-action="minimize"></button>
+					<button class="window-control maximize" aria-label="Toggle maximize" data-action="maximize"></button>
+					<div class="window-title">Welcome to Redshift</div>
+				</div>
+				<div class="window-content">
+					<section class="hub-hero">
+						<div class="hub-hero-status"><span class="hub-live-badge">Hub online</span><span class="hub-clock-chip" id="hub-clock-chip"></span></div>
+						<div class="welcome-kicker" id="hub-greeting">Welcome back, explorer.</div>
+						<h1 class="welcome-title">Your universe, ready.</h1>
+						<p class="welcome-copy">One launchpad for everything in your orbit.</p>
+						<div class="hub-hero-footer"><span class="hub-app-count" id="hub-app-count">9 apps ready</span><button class="hub-search-button" data-action="search">Find anything <kbd>⌘ K</kbd></button></div>
+					</section>
+					<div class="hub-section-heading"><strong>Launchpad</strong><span>Choose your next stop</span></div>
+					<div class="app-grid">
+						<button class="app-tile" data-app="Files">
+							<span class="app-icon">▰</span><span class="app-label">Files</span>
+						</button>
+						<button class="app-tile" data-app="Browser">
+							<span class="app-icon">◉</span><span class="app-label">Browser</span>
+						</button>
+						<button class="app-tile" data-app="Notes">
+							<span class="app-icon">▤</span><span class="app-label">Notes</span>
+						</button>
+						<button class="app-tile" data-app="Music">
+							<span class="app-icon">♫</span><span class="app-label">Music</span>
+						</button>
+						<button class="app-tile" data-app="Gallery">
+							<span class="app-icon">▧</span><span class="app-label">Gallery</span>
+						</button>
+						<button class="app-tile" data-app="Settings">
+							<span class="app-icon">⚙</span><span class="app-label">Settings</span>
+						</button>
+						<button class="app-tile" data-app="Games">
+							<span class="app-icon">🎮</span><span class="app-label">Games</span>
+						</button>
+						<button class="app-tile" data-app="Movies">
+							<span class="app-icon">▣</span><span class="app-label">Movies</span>
+						</button>
+						<button class="app-tile" data-app="Anime">
+							<span class="app-icon">✿</span><span class="app-label">Anime</span>
+						</button>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<nav class="dock-wrap" aria-label="Application dock">
+			<div class="dock">
+				<button class="dock-button primary active" aria-label="Home" title="Home" data-action="home">✦</button>
+				<button class="dock-button" aria-label="Files" title="Files" data-app="Files">▰</button>
+				<button class="dock-button" aria-label="Browser" title="Browser" data-app="Browser">◉</button>
+				<button class="dock-button" aria-label="Notes" title="Notes" data-app="Notes">▤</button>
+				<button class="dock-button" aria-label="Music" title="Music" data-app="Music">♫</button>
+				<span class="dock-divider"></span>
+				<button class="dock-button" aria-label="Search" title="Search (⌘K)" data-action="search">⌕</button>
+				<button class="dock-button" aria-label="Settings" title="Settings" data-app="Settings">⚙</button>
+			</div>
+		</nav>
+
+		<div class="search-overlay" id="search-overlay" hidden>
+			<div class="search-panel">
+				<input id="search-input" type="search" placeholder="Search apps and the web…" aria-label="Search apps and the web" />
+				<div class="search-hint">Type an app name and press Enter · Esc to close</div>
+			</div>
+		</div>
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+		<dialog class="intro-screen" id="intro-screen" aria-labelledby="intro-title" aria-describedby="intro-copy">
+			<div class="intro-content">
+				<div class="intro-logo" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8">
+						<path d="M12 2.8 14.2 9.8 21.2 12l-7 2.2-2.2 7-2.2-7-7-2.2 7-2.2L12 2.8Z" />
+					</svg>
+				</div>
+				<div class="intro-eyebrow">Welcome to Redshift</div>
+				<h1 class="intro-title" id="intro-title">Make yourself<br />at home.</h1>
+				<p class="intro-copy" id="intro-copy">A personal desktop for your ideas, your entertainment, and whatever you want to explore next.</p>
+				<div class="intro-highlights" aria-label="What's inside">
+					<span>Personal hub</span><span>Music & movies</span><span>Games & more</span>
+				</div>
+				<div class="intro-actions">
+					<button class="intro-launch" id="intro-launch" type="button">Explore the hub <span aria-hidden="true">→</span></button>
+					<button class="intro-skip" id="intro-skip" type="button">Skip intro</button>
+				</div>
+			</div>
+		</dialog>
+
+		<script>
+			const homeWindow = document.querySelector("#home-window");
+			const overlay = document.querySelector("#search-overlay");
+			const introScreen = document.querySelector("#intro-screen");
+			const searchInput = document.querySelector("#search-input");
+			const toast = document.querySelector("#toast");
+			let toastTimeout;
+			let currentApp = null;
+			let musicPlaying = false;
+			let musicTrackIndex = 0;
+			let musicProgress = 36;
+			let gameScore = 0;
+			let gameTimeLeft = 20;
+			let gameTimer = null;
+			let selectedMovieIndex = 0;
+			let selectedAnimeIndex = 0;
+			let browserHistory = ["redshift://home"];
+			let browserHistoryIndex = 0;
+			let musicProgressTimer = null;
+			let musicAudioContext = null;
+			let musicMasterGain = null;
+			let musicScheduler = null;
+			let musicNextNoteTime = 0;
+			let musicStep = 0;
+			const musicVoices = new Set();
+
+			const musicTracks = [
+				{ title: "Red Planet", artist: "Redshift Radio", duration: "3:42" },
+				{ title: "Soft Gravity", artist: "Luna Circuit", duration: "4:08" },
+				{ title: "Night Bloom", artist: "Neon Harbor", duration: "3:25" },
+				{ title: "Signal Garden", artist: "The Satellites", duration: "4:31" },
+				{ title: "Afterlight", artist: "Crimson Dawn", duration: "2:58" },
+				{ title: "Blue Orbit", artist: "Static Hearts", duration: "3:17" },
+				{ title: "Slow Coordinates", artist: "Cassini", duration: "5:06" },
+				{ title: "Electric Avenue", artist: "Metro Current", duration: "3:44" },
+				{ title: "Summer Weekend", artist: "The Palm Coast", duration: "3:21" },
+				{ title: "Midnight in Harlem", artist: "Blue Note Society", duration: "5:14" },
+				{ title: "Velvet Smoke", artist: "Noir Trio", duration: "4:37" },
+				{ title: "Classical Dawn", artist: "The Meridian Orchestra", duration: "6:02" },
+				{ title: "Piano at Sunset", artist: "Elena Vale", duration: "4:19" },
+				{ title: "Desert Road", artist: "Mesa Riders", duration: "3:35" },
+				{ title: "Coastal Highway", artist: "Nashville Lines", duration: "3:53" },
+				{ title: "Gold Chain", artist: "Nova June", duration: "2:49" },
+				{ title: "Street Lights", artist: "Kane & Atlas", duration: "3:58" },
+				{ title: "Velvet R&B", artist: "Amara Lane", duration: "4:11" },
+				{ title: "Sunday Soul", artist: "The Sunday People", duration: "3:47" },
+				{ title: "Baila Conmigo", artist: "Sol Latina", duration: "3:29" },
+				{ title: "Samba Sunset", artist: "Rio Avenue", duration: "4:03" },
+				{ title: "Deep in the Forest", artist: "Stone Echo", duration: "5:22" },
+				{ title: "White Noise Sky", artist: "Ambient Field", duration: "7:10" },
+				{ title: "Night Drive", artist: "Johnny Slime", duration: "3:16" },
+				{ title: "Redline", artist: "Johnny Slime", duration: "2:54" },
+				{ title: "After Hours", artist: "Johnny Slime", duration: "3:42" },
+				{ title: "Bassline Bounce", artist: "Rodslime", duration: "3:08" },
+				{ title: "No Sleep", artist: "Rodslime", duration: "2:47" },
+				{ title: "City Lights", artist: "Rodslime", duration: "3:31" },
+				{ title: "Daybreak", artist: "Topoppgen", duration: "3:12" },
+				{ title: "Headphones On", artist: "Topoppgen", duration: "2:58" },
+				{ title: "New Wave", artist: "Topoppgen", duration: "3:37" },
+				{ title: "Night Shift", artist: "NBA YoungBoy", duration: "3:21" },
+				{ title: "No Ceiling", artist: "NBA YoungBoy", duration: "2:49" },
+				{ title: "Cold Summer", artist: "NBA YoungBoy", duration: "3:44" },
+				{ title: "Paper Moons", artist: "The Wild Pines", duration: "3:34" },
+				{ title: "Weekend Static", artist: "Juniper Park", duration: "3:09" },
+				{ title: "Halfway Home", artist: "Sunroom Arcade", duration: "4:02" },
+				{ title: "Backyard Constellations", artist: "Alex G", duration: "3:18" },
+				{ title: "Quiet Hours", artist: "Alex G", duration: "2:56" },
+				{ title: "Hollow Days", artist: "Alex G", duration: "3:41" },
+				{ title: "Deathmetal", artist: "Panchiko", duration: "4:09" },
+			];
+			function createMusicArrangement(index) {
+				let seed = (index + 1) * 2654435761 >>> 0;
+				const random = () => {
+					seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+					return seed / 0x100000000;
+				};
+				const scale = index % 2 === 0
+					? [0, 2, 4, 5, 7, 9, 11]
+					: [0, 2, 3, 5, 7, 8, 10];
+				const progressions = [
+					[0, 4, 5, 3],
+					[0, 5, 3, 4],
+					[5, 3, 0, 4],
+					[0, 3, 4, 0],
+					[1, 4, 0, 5],
+					[0, 2, 5, 4],
+				];
+				const progression = progressions[index % progressions.length];
+				let melodyDegree = Math.floor(random() * scale.length);
+				const melody = Array.from({ length: 32 }, () => {
+					const note = melodyDegree;
+					melodyDegree = Math.max(0, Math.min(6, melodyDegree + Math.floor(random() * 5) - 2));
+					return note;
+				});
+				return {
+					bpm: 78 + (index * 11) % 45,
+					keyOffset: (index * 5 + 3) % 12,
+					scale,
+					melody,
+					progression,
+					leadWaveform: index % 3 === 0 ? "triangle" : "sine",
+				};
+			}
+			const musicArrangements = musicTracks.map((_, index) => createMusicArrangement(index));
+
+			const movies = [
+				{ title: "The Last Orbit", year: 2025, genre: "Sci-Fi", runtime: "1h 52m", mark: "✦", description: "A stranded pilot follows a fading signal across the edge of a forgotten star system." },
+				{ title: "Paper Kingdom", year: 2024, genre: "Drama", runtime: "1h 46m", mark: "✎", description: "Two siblings return home to rebuild the neighborhood theater that raised them." },
+				{ title: "Midnight Signal", year: 2023, genre: "Mystery", runtime: "1h 58m", mark: "◉", description: "A late-night radio host receives a call that predicts tomorrow's headlines." },
+				{ title: "Sunward", year: 2025, genre: "Adventure", runtime: "2h 04m", mark: "☼", description: "A cartographer and a runaway mechanic cross a bright, unfamiliar wilderness." },
+				{ title: "Small Wonders", year: 2022, genre: "Animation", runtime: "1h 31m", mark: "✿", description: "A pocket-sized inventor discovers a whole world inside an old apartment wall." },
+				{ title: "Second Take", year: 2024, genre: "Comedy", runtime: "1h 39m", mark: "↻", description: "A wedding videographer accidentally turns a quiet town into an amateur film set." },
+				{ title: "Friday", year: 1995, genre: "Comedy", runtime: "1h 31m", mark: "F", collection: "Friday", description: "Craig and Smokey spend a memorable day dealing with neighbors and trouble in South Central Los Angeles." },
+				{ title: "Next Friday", year: 2000, genre: "Comedy", runtime: "1h 38m", mark: "F", collection: "Friday", description: "Craig heads to the suburbs to stay with family and finds a new set of problems waiting." },
+				{ title: "Friday After Next", year: 2002, genre: "Comedy", runtime: "1h 25m", mark: "F", collection: "Friday", description: "Craig and Day-Day take on holiday chaos after their apartment is burglarized." },
+				{ title: "Diary of a Mad Black Woman", year: 2005, genre: "Comedy", runtime: "1h 56m", mark: "M", collection: "Madea", description: "After her marriage falls apart, Helen finds support from her family and the outspoken Madea." },
+				{ title: "Madea's Family Reunion", year: 2006, genre: "Comedy", runtime: "1h 47m", mark: "M", collection: "Madea", description: "Madea helps bring her family together as her nieces face difficult choices." },
+				{ title: "Meet the Browns", year: 2008, genre: "Comedy", runtime: "1h 40m", mark: "M", collection: "Madea", description: "A Chicago mother travels south with her children to meet the family she never knew." },
+				{ title: "Madea Goes to Jail", year: 2009, genre: "Comedy", runtime: "1h 43m", mark: "M", collection: "Madea", description: "Madea lands in jail and crosses paths with people facing their own turning points." },
+				{ title: "I Can Do Bad All by Myself", year: 2009, genre: "Comedy", runtime: "1h 53m", mark: "M", collection: "Madea", description: "A singer's life changes when she is asked to care for three children in her family." },
+				{ title: "Madea's Big Happy Family", year: 2011, genre: "Comedy", runtime: "1h 46m", mark: "M", collection: "Madea", description: "Madea gathers the family when a loved one shares difficult news." },
+				{ title: "Madea's Witness Protection", year: 2012, genre: "Comedy", runtime: "1h 54m", mark: "M", collection: "Madea", description: "A family in witness protection gets an unforgettable new housemate in Madea." },
+				{ title: "A Madea Christmas", year: 2013, genre: "Comedy", runtime: "1h 40m", mark: "M", collection: "Madea", description: "Madea's holiday visit brings a surprise to a small-town Christmas." },
+				{ title: "Madea's Tough Love", year: 2015, genre: "Animation", runtime: "1h 04m", mark: "M", collection: "Madea", description: "Madea tries to keep a community center open in this animated family comedy." },
+				{ title: "Boo! A Madea Halloween", year: 2016, genre: "Comedy", runtime: "1h 43m", mark: "M", collection: "Madea", description: "Madea is asked to keep an eye on a lively group of teenagers on Halloween." },
+				{ title: "Boo 2! A Madea Halloween", year: 2017, genre: "Comedy", runtime: "1h 41m", mark: "M", collection: "Madea", description: "Madea and her friends face a spooky night at a haunted campground." },
+				{ title: "A Madea Family Funeral", year: 2019, genre: "Comedy", runtime: "1h 49m", mark: "M", collection: "Madea", description: "A family gathering takes an unexpected turn, leaving Madea to manage the fallout." },
+				{ title: "A Madea Homecoming", year: 2022, genre: "Comedy", runtime: "1h 45m", mark: "M", collection: "Madea", description: "Madea's family reunites for a celebration that brings old conflicts back to the surface." },
+				{ title: "Madea's Destination Wedding", year: 2025, genre: "Comedy", runtime: "1h 49m", mark: "M", collection: "Madea", description: "Madea and her family travel to the Bahamas for a wedding full of surprises." },
+			];
+			const animes = [
+				{ title: "Blue Lock", year: 2022, genre: "Sports", mark: "B", description: "A gifted striker enters an intense program built to create Japan's next top forward.", language: "English Dub" },
+				{ title: "Death Note", year: 2006, genre: "Thriller", mark: "D", description: "A student discovers a mysterious notebook with a power that changes his life.", language: "English Dub" },
+				{ title: "Naruto", year: 2002, genre: "Action", mark: "N", description: "An aspiring ninja works toward recognition and his dream of becoming Hokage.", language: "English Dub" },
+				{ title: "Bleach", year: 2004, genre: "Action", mark: "B", description: "A teenager gains supernatural powers and takes on the duty of protecting others.", language: "English Dub" },
+				{ title: "Black Clover", year: 2017, genre: "Fantasy", mark: "C", description: "Two orphaned rivals pursue the title of Wizard King in a world shaped by magic.", language: "English Dub" },
+				{ title: "Tokyo Ghoul", year: 2014, genre: "Dark Fantasy", mark: "T", description: "A college student is pulled between ordinary life and a hidden world of ghouls.", language: "English Dub" },
+				{ title: "The Seven Deadly Sins", year: 2014, genre: "Fantasy", mark: "7", description: "A princess seeks a legendary band of knights to help reclaim her kingdom.", language: "English Dub" },
+			];
+
+			const appNames = ["Files", "Browser", "Notes", "Music", "Gallery", "Settings", "Games", "Movies", "Anime"];
+			const hubThemes = {
+				crimson: { accent: "169 45 61", light: "255 158 158", deep: "58 16 24" },
+				ocean: { accent: "36 118 170", light: "143 208 246", deep: "12 36 59" },
+				forest: { accent: "48 132 80", light: "160 224 171", deep: "17 48 28" },
+			};
+			const hubFonts = {
+				system: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+				serif: 'Georgia, "Times New Roman", serif',
+				mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+			};
+
+			function applyHubTheme(themeName) {
+				const theme = hubThemes[themeName] || hubThemes.crimson;
+				const root = document.documentElement;
+				root.style.setProperty("--hub-accent-rgb", theme.accent);
+				root.style.setProperty("--hub-light-rgb", theme.light);
+				root.style.setProperty("--hub-deep-rgb", theme.deep);
+			}
+
+			function applyHubFont(fontName) {
+				document.documentElement.style.setProperty("--hub-font", hubFonts[fontName] || hubFonts.system);
+			}
+
+			function applyHubWidgets(visible) {
+				document.querySelector(".widgets").classList.toggle("is-hidden", !visible);
+			}
+
+			function setHomeVisible(visible) {
+				homeWindow.classList.toggle("hidden", !visible);
+				document.querySelector('[data-action="home"].dock-button')?.classList.toggle(
+					"active",
+					visible,
+				);
+				document.querySelectorAll(".dock-button[data-app]").forEach((button) => {
+					button.classList.toggle("active", visible ? false : button.dataset.app === currentApp);
+				});
+			}
+
+			function restoreHome() {
+				stopGame();
+				currentApp = null;
+				homeWindow.classList.remove("browser-mode");
+				document.querySelector(".window-title").textContent = "Welcome to Redshift";
+				document.querySelector(".window-content").innerHTML = `
+					<section class="hub-hero">
+						<div class="hub-hero-status"><span class="hub-live-badge">Hub online</span><span class="hub-clock-chip" id="hub-clock-chip"></span></div>
+						<div class="welcome-kicker" id="hub-greeting">Welcome back, explorer.</div>
+						<h1 class="welcome-title">Your universe, ready.</h1>
+						<p class="welcome-copy">One launchpad for everything in your orbit.</p>
+						<div class="hub-hero-footer"><span class="hub-app-count" id="hub-app-count">9 apps ready</span><button class="hub-search-button" data-action="search">Find anything <kbd>⌘ K</kbd></button></div>
+					</section>
+					<div class="hub-section-heading"><strong>Launchpad</strong><span>Choose your next stop</span></div>
+					<div class="app-grid">
+						<button class="app-tile" data-app="Files"><span class="app-icon">▰</span><span class="app-label">Files</span></button>
+						<button class="app-tile" data-app="Browser"><span class="app-icon">◉</span><span class="app-label">Browser</span></button>
+						<button class="app-tile" data-app="Notes"><span class="app-icon">▤</span><span class="app-label">Notes</span></button>
+						<button class="app-tile" data-app="Music"><span class="app-icon">♫</span><span class="app-label">Music</span></button>
+						<button class="app-tile" data-app="Gallery"><span class="app-icon">▧</span><span class="app-label">Gallery</span></button>
+						<button class="app-tile" data-app="Settings"><span class="app-icon">⚙</span><span class="app-label">Settings</span></button>
+						<button class="app-tile" data-app="Games"><span class="app-icon">🎮</span><span class="app-label">Games</span></button>
+						<button class="app-tile" data-app="Movies"><span class="app-icon">▣</span><span class="app-label">Movies</span></button>
+						<button class="app-tile" data-app="Anime"><span class="app-icon">✿</span><span class="app-label">Anime</span></button>
+					</div>`;
+				setHomeVisible(true);
+			}
+
+			function updateClock() {
+				const now = new Date();
+				const time = new Intl.DateTimeFormat(undefined, {
+					hour: "2-digit",
+					minute: "2-digit",
+				}).format(now);
+				const date = new Intl.DateTimeFormat(undefined, {
+					weekday: "long",
+					month: "long",
+					day: "numeric",
+				}).format(now);
+				document.querySelector("#menubar-clock").textContent = time;
+				document.querySelector("#widget-clock").textContent = time;
+				document.querySelector("#widget-date").textContent = date;
+				document.querySelector(".desktop-label strong").textContent = date;
+				const greeting = now.getHours() < 12
+					? "Good morning, explorer."
+					: now.getHours() < 18
+						? "Good afternoon, explorer."
+						: "Good evening, explorer.";
+				const hubGreeting = document.querySelector("#hub-greeting");
+				if (hubGreeting) hubGreeting.textContent = greeting;
+				const hubClock = document.querySelector("#hub-clock-chip");
+				if (hubClock) hubClock.textContent = `Local time · ${time}`;
+				const appCount = document.querySelector("#hub-app-count");
+				if (appCount) appCount.textContent = `${appNames.length} apps ready`;
+			}
+
+			function notify(message) {
+				toast.textContent = message;
+				toast.classList.add("show");
+				clearTimeout(toastTimeout);
+				toastTimeout = setTimeout(() => toast.classList.remove("show"), 2300);
+			}
+
+			function finishIntro() {
+				if (!introScreen.open) return;
+				introScreen.close();
+				localStorage.setItem("redshift-intro-seen", "true");
+			}
+
+			function toggleHome() {
+				if (homeWindow.classList.contains("hidden") || currentApp) {
+					restoreHome();
+				} else {
+					setHomeVisible(false);
+				}
+			}
+
+			function updateBrowserControls() {
+				const back = document.querySelector("#browser-back");
+				const forward = document.querySelector("#browser-forward");
+				if (!back || !forward) return;
+				back.disabled = browserHistoryIndex <= 0;
+				back.style.opacity = back.disabled ? "0.35" : "1";
+				forward.disabled = browserHistoryIndex >= browserHistory.length - 1;
+				forward.style.opacity = forward.disabled ? "0.35" : "1";
+			}
+
+			function stopGame() {
+				clearInterval(gameTimer);
+				gameTimer = null;
+			}
+
+			function navigateBrowser(value, addToHistory = true) {
+				const input = document.querySelector("#browser-address");
+				const frame = document.querySelector("#browser-frame");
+				const results = document.querySelector("#browser-results");
+				const tabTitle = document.querySelector(".browser-tab-title");
+				const googleSearch = document.querySelector("#browser-google-search");
+				const googleLink = document.querySelector("#browser-google-link");
+				const speedDial = document.querySelector(".browser-speed-dial");
+				if (!input || !frame || !results) return;
+
+				value = value.trim();
+				if (!value) return;
+
+				if (value === "redshift://home") {
+					input.value = "redshift://home";
+					frame.hidden = true;
+					frame.src = "about:blank";
+					results.hidden = false;
+					if (googleSearch) googleSearch.hidden = true;
+					if (speedDial) speedDial.hidden = false;
+					if (tabTitle) tabTitle.textContent = "Speed Dial";
+					if (addToHistory) {
+						browserHistory = browserHistory.slice(0, browserHistoryIndex + 1);
+						browserHistory.push(value);
+						browserHistoryIndex = browserHistory.length - 1;
+					}
+					updateBrowserControls();
+					return;
+				}
+
+				let destination = value;
+				const isGoogleSearch = !/^https?:\/\//i.test(destination) && !destination.includes(".");
+				if (!/^https?:\/\//i.test(destination) && !destination.includes(".")) {
+					destination = `https://www.google.com/search?q=${encodeURIComponent(destination)}`;
+				} else if (!/^https?:\/\//i.test(destination)) {
+					destination = `https://${destination}`;
+				}
+
+				input.value = destination;
+				if (isGoogleSearch) {
+					frame.hidden = true;
+					frame.src = "about:blank";
+					results.hidden = false;
+					if (speedDial) speedDial.hidden = true;
+					if (googleSearch) googleSearch.hidden = false;
+					if (googleLink) googleLink.href = destination;
+				} else {
+					results.hidden = true;
+					frame.hidden = false;
+					frame.src = destination;
+					if (googleSearch) googleSearch.hidden = true;
+					if (speedDial) speedDial.hidden = false;
+				}
+
+				let host = destination;
+				try {
+					host = new URL(destination).hostname.replace(/^www\./, "");
+				} catch {}
+				if (tabTitle) tabTitle.textContent = isGoogleSearch ? "Google Search" : host;
+
+				if (addToHistory) {
+					browserHistory = browserHistory.slice(0, browserHistoryIndex + 1);
+					browserHistory.push(destination);
+					browserHistoryIndex = browserHistory.length - 1;
+				}
+				updateBrowserControls();
+				if (!isGoogleSearch) frame.addEventListener("load", () => {
+					if (!frame.hidden) notify("Page loaded.");
+				}, { once: true });
+			}
+
+			function openSearch() {
+				overlay.hidden = false;
+				searchInput.focus();
+				searchInput.select();
+			}
+
+			function closeSearch() {
+				overlay.hidden = true;
+				searchInput.value = "";
+			}
+
+			function renderMusicPlaylist(query = "") {
+				const list = document.querySelector("#music-track-list");
+				if (!list) return;
+				const normalizedQuery = query.trim().toLowerCase();
+				const filteredTracks = musicTracks
+					.map((track, index) => ({ ...track, index }))
+					.filter(({ title, artist }) =>
+						`${title} ${artist}`.toLowerCase().includes(normalizedQuery),
+					);
+
+				list.innerHTML = filteredTracks.length
+					? filteredTracks.map(({ title, artist, duration, index }) => `
+						<button class="track-row ${index === musicTrackIndex ? "active" : ""}" data-app-action="select-track" data-track-index="${index}">
+							<span>${index === musicTrackIndex && musicPlaying ? "▶" : "♪"}</span>
+							<span>${title}<br /><small>${artist}</small></span>
+							<small>${duration}</small>
+						</button>`).join("")
+					: `<div class="track-row"><span>∅</span><span>No songs found</span></div>`;
+			}
+
+			function renderMovieCatalog(query = "", genre = "All", collection = "All") {
+				const grid = document.querySelector("#movie-grid");
+				if (!grid) return;
+				const normalizedQuery = query.trim().toLowerCase();
+				const filteredMovies = movies
+					.map((movie, index) => ({ ...movie, index }))
+					.filter(({ title, genre: movieGenre, collection: movieCollection }) =>
+						(title + " " + movieGenre + " " + (movieCollection || "")).toLowerCase().includes(normalizedQuery) &&
+						(genre === "All" || movieGenre === genre) &&
+						(collection === "All" || movieCollection === collection),
+					);
+
+				grid.innerHTML = filteredMovies.length
+					? filteredMovies.map(({ title, year, genre: movieGenre, mark, collection: movieCollection, index }) => `
+						<button class="movie-card ${index === selectedMovieIndex ? "active" : ""}" data-app-action="select-movie" data-movie-index="${index}" type="button" aria-label="Show details for ${title}">
+							<span class="movie-poster" aria-hidden="true">${mark}</span>
+							<span class="movie-card-copy"><strong>${title}</strong><small>${year} · ${movieCollection || movieGenre}</small></span>
+						</button>`).join("")
+					: `<p class="movie-empty">No movies match your search.</p>`;
+			}
+
+			function getLegalWatchUrl(title) {
+				const url = new URL("https://www.justwatch.com/us/search");
+				url.searchParams.set("q", title);
+				return url.href;
+			}
+
+			function selectMovie(index) {
+				selectedMovieIndex = index;
+				const movie = movies[index];
+				const details = document.querySelector("#movie-details");
+				details.innerHTML = `<h3>${movie.title}</h3><p>${movie.year} · ${movie.genre} · ${movie.runtime}${movie.collection ? ` · ${movie.collection} collection` : ""}</p><p>${movie.description}</p><a class="catalog-watch-link" href="${getLegalWatchUrl(movie.title)}" target="_blank" rel="noopener noreferrer">Where to watch ↗</a><p class="catalog-watch-note">JustWatch US listings; availability varies by region.</p>`;
+				document.querySelectorAll(".movie-card").forEach((card) => {
+					card.classList.toggle("active", Number(card.dataset.movieIndex) === index);
+				});
+			}
+
+			function renderAnimeCatalog(query = "", genre = "All") {
+				const grid = document.querySelector("#anime-grid");
+				if (!grid) return;
+				const normalizedQuery = query.trim().toLowerCase();
+				const filteredAnimes = animes
+					.map((anime, index) => ({ ...anime, index }))
+					.filter(({ title, genre: animeGenre, language }) =>
+						(title + " " + animeGenre + " " + language).toLowerCase().includes(normalizedQuery) &&
+						(genre === "All" || animeGenre === genre),
+					);
+
+				grid.innerHTML = filteredAnimes.length
+					? filteredAnimes.map(({ title, year, genre: animeGenre, mark, language, index }) => `
+						<button class="movie-card anime-card" data-app-action="select-anime" data-anime-index="${index}" type="button" aria-label="Show details for ${title}">
+							<span class="movie-poster" aria-hidden="true">${mark}</span>
+							<span class="movie-card-copy"><strong>${title}</strong><small>${animeGenre} · ${language}</small></span>
+						</button>`).join("")
+					: `<p class="movie-empty">No anime match your search.</p>`;
+			}
+
+			function selectAnime(index) {
+				selectedAnimeIndex = index;
+				const anime = animes[index];
+				const details = document.querySelector("#anime-details");
+				details.innerHTML = `<h3>${anime.title}</h3><p>${anime.year} · ${anime.genre} · ${anime.language}</p><p>${anime.description}</p><a class="catalog-watch-link" href="${getLegalWatchUrl(anime.title)}" target="_blank" rel="noopener noreferrer">Where to watch ↗</a><p class="catalog-watch-note">JustWatch US listings; availability varies by region.</p>`;
+				document.querySelectorAll(".anime-card").forEach((card) => {
+					card.classList.toggle("active", Number(card.dataset.animeIndex) === index);
+				});
+			}
+
+			function selectMusicTrack(index, autoplay = true) {
+				musicTrackIndex = (index + musicTracks.length) % musicTracks.length;
+				musicProgress = 0;
+				musicStep = 0;
+				if (musicPlaying) resetMusicAudio();
+				const track = musicTracks[musicTrackIndex];
+				document.querySelector("#music-track").textContent = track.title;
+				document.querySelector("#music-artist").textContent = track.artist;
+				document.querySelector("#music-status").textContent = `Selected · ${track.duration}`;
+				document.querySelector("#music-progress").style.width = "0%";
+				if (autoplay) setMusicPlaying(true);
+				renderMusicPlaylist(document.querySelector("#music-search")?.value || "");
+			}
+
+			function createMusicAudio() {
+				const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+				if (!AudioContextClass) throw new Error("Web Audio is not supported by this browser.");
+				musicAudioContext = new AudioContextClass();
+				musicMasterGain = musicAudioContext.createGain();
+				musicMasterGain.gain.value = Number(document.querySelector("#music-volume")?.value || 72) / 100;
+				musicMasterGain.connect(musicAudioContext.destination);
+			}
+
+			function playMusicTone(frequency, startTime, duration, waveform, volume) {
+				const oscillator = musicAudioContext.createOscillator();
+				const voiceGain = musicAudioContext.createGain();
+				oscillator.type = waveform;
+				oscillator.frequency.value = frequency;
+				voiceGain.gain.setValueAtTime(0.0001, startTime);
+				voiceGain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+				voiceGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+				oscillator.connect(voiceGain);
+				voiceGain.connect(musicMasterGain);
+				musicVoices.add(oscillator);
+				oscillator.addEventListener("ended", () => musicVoices.delete(oscillator), { once: true });
+				oscillator.start(startTime);
+				oscillator.stop(startTime + duration + 0.03);
+			}
+
+			function scheduleMusicStep() {
+				const arrangement = musicArrangements[musicTrackIndex];
+				const beatDuration = 60 / arrangement.bpm;
+				const stepDuration = beatDuration / 2;
+
+				while (musicNextNoteTime < musicAudioContext.currentTime + 0.12) {
+					const noteTime = musicNextNoteTime;
+					const step = musicStep;
+					const midiToFrequency = (note) => 440 * 2 ** ((note - 69) / 12);
+
+					if (step % 8 === 0) {
+						const chordDegree = arrangement.progression[Math.floor(step / 8) % arrangement.progression.length];
+						const chord = [0, 2, 4].map((degreeOffset) => {
+							const scaleDegree = chordDegree + degreeOffset;
+							return arrangement.scale[scaleDegree % arrangement.scale.length] +
+								Math.floor(scaleDegree / arrangement.scale.length) * 12;
+						});
+						chord.forEach((interval) => {
+							playMusicTone(
+								midiToFrequency(60 + arrangement.keyOffset + interval),
+								noteTime,
+								stepDuration * 7.5,
+								"sine",
+								0.018,
+							);
+						});
+					}
+					if (step % 2 === 0) {
+						const chordDegree = arrangement.progression[Math.floor(step / 8) % arrangement.progression.length];
+						playMusicTone(
+							midiToFrequency(36 + arrangement.keyOffset + arrangement.scale[chordDegree]),
+							noteTime,
+							stepDuration * 1.7,
+							"sine",
+							0.14,
+						);
+					}
+					playMusicTone(
+						midiToFrequency(72 + arrangement.keyOffset + arrangement.scale[arrangement.melody[step]]),
+						noteTime,
+						stepDuration * 0.78,
+						arrangement.leadWaveform,
+						0.09,
+					);
+
+					musicNextNoteTime += stepDuration;
+					musicStep = (musicStep + 1) % arrangement.melody.length;
+				}
+			}
+
+			function stopMusicVoices() {
+				if (!musicAudioContext) return;
+				const stopTime = musicAudioContext.currentTime;
+				for (const oscillator of musicVoices) {
+					oscillator.stop(stopTime + 0.03);
+				}
+				musicVoices.clear();
+			}
+
+			function resetMusicAudio() {
+				clearInterval(musicScheduler);
+				musicScheduler = null;
+				stopMusicVoices();
+				if (musicAudioContext) musicNextNoteTime = musicAudioContext.currentTime;
+			}
+
+			function setMusicPlaying(play) {
+				musicPlaying = play;
+				const button = document.querySelector("#play-button");
+				const status = document.querySelector("#music-status");
+				if (button) {
+					button.textContent = play ? "Ⅱ" : "▶";
+					button.setAttribute("aria-label", play ? "Pause" : "Play");
+				}
+				if (status) {
+					status.textContent = play ? `Playing · ${musicTracks[musicTrackIndex].duration}` : "Paused";
+				}
+				clearInterval(musicProgressTimer);
+				if (play) {
+					try {
+						if (!musicAudioContext) createMusicAudio();
+						musicAudioContext.resume().then(() => {
+							if (!musicPlaying || musicScheduler) return;
+							musicNextNoteTime = musicAudioContext.currentTime;
+							musicScheduler = setInterval(scheduleMusicStep, 25);
+							scheduleMusicStep();
+						}).catch((error) => {
+							musicPlaying = false;
+							if (status) status.textContent = `Audio playback failed: ${error.message}`;
+							if (button) {
+								button.textContent = "▶";
+								button.setAttribute("aria-label", "Play");
+							}
+							clearInterval(musicProgressTimer);
+						});
+					} catch (error) {
+						musicPlaying = false;
+						if (status) status.textContent = `Audio playback failed: ${error.message}`;
+						if (button) {
+							button.textContent = "▶";
+							button.setAttribute("aria-label", "Play");
+						}
+						return;
+					}
+					musicProgressTimer = setInterval(() => {
+						musicProgress = Math.min(100, musicProgress + 0.25);
+						const progress = document.querySelector("#music-progress");
+						if (progress) progress.style.width = `${musicProgress}%`;
+						if (musicProgress >= 100) selectMusicTrack(musicTrackIndex + 1, true);
+					}, 1000);
+				} else {
+					resetMusicAudio();
+				}
+				renderMusicPlaylist(document.querySelector("#music-search")?.value || "");
+			}
+
+			function openApp(appName) {
+				const app = appNames.find((name) => name.toLowerCase() === appName.toLowerCase());
+				if (!app) {
+					notify(`No app named “${appName}”`);
+					return;
+				}
+
+				stopGame();
+				if (app === "Games") {
+					gameScore = 0;
+					gameTimeLeft = 20;
+				}
+				currentApp = app;
+				document.querySelector(".window-title").textContent = app;
+				const content = document.querySelector(".window-content");
+
+				const templates = {
+					Files: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Recent files</h2><p>Everything you need, close at hand.</p></div><button class="app-action" data-app-action="new-file">New file</button></div>
+							<div class="file-list">
+								<div class="file-row"><span>▧</span><span>Project brief.pdf</span><button data-app-action="open-file" aria-label="Open Project brief.pdf">Open</button></div>
+								<div class="file-row"><span>▤</span><span>Redshift notes.txt</span><button data-app-action="open-file" aria-label="Open Redshift notes.txt">Open</button></div>
+								<div class="file-row"><span>◫</span><span>Workspace images</span><button data-app-action="open-file" aria-label="Open Workspace images">Open</button></div>
+							</div>
+						</div>`,
+					Browser: `
+						<div class="browser-shell">
+							<aside class="browser-sidebar" aria-label="Redshift browser sidebar">
+								<button class="redshift-logo" title="Redshift" aria-label="Redshift">R</button>
+								<button title="Workspace" aria-label="Workspace">▦</button>
+								<button title="Messengers" aria-label="Messengers">◌</button>
+								<button title="Downloads" aria-label="Downloads">↓</button>
+								<span class="browser-sidebar-spacer"></span>
+								<button title="Wallet" aria-label="Wallet">◇</button>
+								<button title="Settings" aria-label="Settings">⚙</button>
+							</aside>
+							<div class="browser-main">
+								<div class="browser-tabs" aria-label="Browser tabs">
+									<button class="browser-tab active">
+										<span class="browser-tab-favicon">O</span>
+										<span class="browser-tab-title">Speed Dial</span>
+										<span class="browser-tab-close" aria-label="Close tab">×</span>
+									</button>
+									<button class="browser-tab-new" id="browser-new-tab" title="New tab" aria-label="New tab">＋</button>
+								</div>
+								<div class="browser-toolbar">
+									<button class="browser-nav-button" id="browser-back" type="button" title="Back" aria-label="Back">‹</button>
+									<button class="browser-nav-button" id="browser-forward" type="button" title="Forward" aria-label="Forward">›</button>
+									<form class="browser-bar" id="browser-form">
+										<div class="browser-address-wrap">
+											<span class="browser-lock">●</span>
+											<input id="browser-address" type="text" value="redshift://home" aria-label="Web address" />
+										</div>
+									</form>
+									<button class="browser-menu-button" id="browser-reload" type="button" title="Reload" aria-label="Reload">↻</button>
+									<button class="browser-open-button" id="browser-open-external" type="button" title="Open in new tab" aria-label="Open in new tab">↗</button>
+								</div>
+								<div class="browser-workspace">
+									<div class="browser-results" id="browser-results">
+										<div class="browser-speed-heading"><strong>Welcome to Redshift</strong><span>Fast. Private. Yours.</span></div>
+										<div class="browser-speed-dial">
+											<button class="speed-card" type="button" data-url="https://www.wikipedia.org"><span class="speed-card-icon">W</span><span class="speed-card-label">Wikipedia</span></button>
+											<button class="speed-card" type="button" data-url="https://www.youtube.com"><span class="speed-card-icon">▶</span><span class="speed-card-label">YouTube</span></button>
+											<button class="speed-card" type="button" data-url="https://www.reddit.com"><span class="speed-card-icon">R</span><span class="speed-card-label">Reddit</span></button>
+											<button class="speed-card" type="button" data-url="https://www.amazon.com"><span class="speed-card-icon">a</span><span class="speed-card-label">Amazon</span></button>
+										</div>
+										<div class="browser-google-search" id="browser-google-search" hidden>
+											<p>Search results are provided by Google and can't be displayed inside this preview.</p>
+											<a id="browser-google-link" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">View Google results</a>
+e										</div>
+									</div>
+									<iframe class="browser-frame" id="browser-frame" title="Browser preview" hidden></iframe>
+								</div>
+							</div>
+						</div>`,
+					Notes: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Notes</h2><p id="note-save-status">Saved locally</p></div><button class="app-action" data-app-action="clear-note">Clear</button></div>
+							<textarea class="note-editor" id="notes-editor" aria-label="Notes"></textarea>
+						</div>`,
+					Music: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Music</h2><p id="music-status">Ready to play</p></div><button class="app-action" data-app-action="shuffle">Shuffle</button></div>
+							<div class="music-app">
+								<div class="music-nav" aria-label="Music sections">
+									<button class="active">Home</button>
+									<button>Explore</button>
+									<button>Library</button>
+								</div>
+								<div class="music-feature">
+									<div class="music-feature-art"></div>
+									<div class="music-feature-copy">
+										<span>Made for you</span>
+										<h3>Discover Mix</h3>
+										<p>Featuring Alex G, Johnny Slime, Rodslime, Topoppgen and more</p>
+										<button data-app-action="play">Play mix</button>
+									</div>
+								</div>
+								<div class="music-section-heading"><h3>Quick picks</h3><button>See all</button></div>
+								<div class="music-recommendations">
+									<button class="music-recommendation" data-app-action="select-track" data-track-index="0"><div class="music-recommendation-art"></div><strong>Red Planet</strong><small>Redshift Radio</small></button>
+									<button class="music-recommendation" data-app-action="select-track" data-track-index="29"><div class="music-recommendation-art"></div><strong>Daybreak</strong><small>Topoppgen</small></button>
+									<button class="music-recommendation" data-app-action="select-track" data-track-index="23"><div class="music-recommendation-art"></div><strong>Night Drive</strong><small>Johnny Slime</small></button>
+									<button class="music-recommendation" data-app-action="select-track" data-track-index="26"><div class="music-recommendation-art"></div><strong>Bassline Bounce</strong><small>Rodslime</small></button>
+									<button class="music-recommendation" data-app-action="select-track" data-track-index="32"><div class="music-recommendation-art"></div><strong>Night Shift</strong><small>NBA YoungBoy</small></button>
+								</div>
+								<div class="music-genres" aria-label="Music genres">
+									<button class="music-genre" data-app-action="select-track" data-track-index="7">Electronic</button>
+									<button class="music-genre" data-app-action="select-track" data-track-index="9">Jazz</button>
+									<button class="music-genre" data-app-action="select-track" data-track-index="11">Classical</button>
+									<button class="music-genre" data-app-action="select-track" data-track-index="13">Country</button>
+									<button class="music-genre" data-app-action="select-track" data-track-index="16">Hip-Hop</button>
+									<button class="music-genre" data-app-action="select-track" data-track-index="19">Latin</button>
+									<button class="music-genre" data-app-action="select-track" data-track-index="35">Indie</button>
+								</div>
+								<div class="music-library">
+									<div class="music-player">
+										<div class="music-card">
+											<div class="album-art">♪</div>
+											<div><div class="music-track" id="music-track">${musicTracks[musicTrackIndex].title}</div><div class="music-artist" id="music-artist">${musicTracks[musicTrackIndex].artist}</div>
+												<div class="music-controls"><button data-app-action="previous" aria-label="Previous">‹</button><button data-app-action="play" id="play-button" aria-label="${musicPlaying ? "Pause" : "Play"}">${musicPlaying ? "Ⅱ" : "▶"}</button><button data-app-action="next" aria-label="Next">›</button></div>
+											</div>
+										</div>
+										<div class="music-progress"><span id="music-progress" style="width:${musicProgress}%"></span></div>
+										<label class="music-volume"><span>Volume</span><input id="music-volume" type="range" min="0" max="100" value="72" aria-label="Volume" /></label>
+									</div>
+									<div class="music-playlist">
+										<input class="music-search" id="music-search" type="search" placeholder="Search your music" aria-label="Search music" />
+										<div id="music-track-list"></div>
+									</div>
+								</div>
+							</div>
+						</div>`,
+					Gallery: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Gallery</h2><p>6 moments</p></div><button class="app-action" data-app-action="upload">Add photo</button></div>
+							<div class="gallery-grid"><button class="gallery-item" data-app-action="view-photo" aria-label="View photo 1"></button><button class="gallery-item" data-app-action="view-photo" aria-label="View photo 2"></button><button class="gallery-item" data-app-action="view-photo" aria-label="View photo 3"></button></div>
+						</div>`,
+					Movies: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Movies</h2><p>Browse a collection of featured films.</p></div></div>
+							<div class="movie-toolbar">
+								<input id="movie-search" type="search" placeholder="Search movies" aria-label="Search movies" />
+								<select id="movie-genre" aria-label="Filter by genre">
+									<option>All</option><option>Sci-Fi</option><option>Drama</option><option>Mystery</option><option>Adventure</option><option>Animation</option><option>Comedy</option>
+								</select>
+								<select id="movie-collection" aria-label="Filter by collection">
+									<option>All</option><option>Friday</option><option>Madea</option>
+								</select>
+							</div>
+							<div class="movie-grid" id="movie-grid" aria-label="Movie catalog"></div>
+							<section class="movie-details" id="movie-details" aria-live="polite"></section>
+						</div>`,
+					Anime: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Anime</h2><p>Browse these series in English dub.</p></div></div>
+							<div class="movie-toolbar anime-toolbar">
+								<input id="anime-search" type="search" placeholder="Search anime" aria-label="Search anime" />
+								<select id="anime-genre" aria-label="Filter by anime genre">
+									<option>All</option><option>Sports</option><option>Thriller</option><option>Action</option><option>Fantasy</option><option>Dark Fantasy</option>
+								</select>
+							</div>
+							<div class="movie-grid" id="anime-grid" aria-label="English-dub anime catalog"></div>
+							<section class="movie-details" id="anime-details" aria-live="polite"></section>
+						</div>`,
+					Settings: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Settings</h2><p>Personalize this workspace.</p></div></div>
+							<div class="settings-list">
+								<label class="setting-row"><span>Hub accent</span><select id="hub-theme"><option value="crimson">Crimson</option><option value="ocean">Ocean</option><option value="forest">Forest</option></select></label>
+								<label class="setting-row"><span>Website font</span><select id="hub-font"><option value="system">System</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label>
+								<label class="setting-row"><span>Show desktop widgets</span><input id="hub-widgets" type="checkbox" /></label>
+								<label class="setting-row"><span>Reduce visual effects</span><input id="reduce-motion" type="checkbox" /></label>
+								<label class="setting-row"><span>Show desktop notifications</span><input id="notifications" type="checkbox" checked /></label>
+								<label class="setting-row"><span>Automatic clock updates</span><input type="checkbox" checked /></label>
+							</div>
+						</div>`,
+					Games: `
+						<div class="app-view">
+							<div class="app-view-heading"><div><h2>Arcade</h2><p>Take a quick break with Tap Sprint.</p></div></div>
+							<section class="game-panel" aria-label="Tap Sprint game">
+								<div class="game-stats"><span>Score: <strong id="game-score">0</strong></span><span>Time: <strong id="game-time">20</strong>s</span></div>
+								<p>Tap the target as many times as you can before time runs out.</p>
+								<button class="game-target" id="game-target" data-app-action="tap-target" type="button" disabled>Ready?</button>
+								<button class="app-action" id="game-start" data-app-action="start-game" type="button">Start game</button>
+								<p class="game-message" id="game-message" role="status">Ready when you are.</p>
+							</section>
+						</div>`,
+				};
+
+				content.innerHTML = templates[app];
+				homeWindow.classList.remove("hidden");
+				homeWindow.classList.toggle("browser-mode", app === "Browser");
+				document.querySelector('[data-action="home"].dock-button')?.classList.remove("active");
+				document.querySelectorAll(".dock-button[data-app]").forEach((button) => {
+					button.classList.toggle("active", button.dataset.app === app);
+				});
+
+				if (app === "Music") {
+					renderMusicPlaylist();
+					document.querySelector("#music-search").addEventListener("input", (event) => {
+						renderMusicPlaylist(event.target.value);
+					});
+					document.querySelector("#music-volume").addEventListener("input", (event) => {
+						if (musicMasterGain && musicAudioContext) {
+							musicMasterGain.gain.setTargetAtTime(
+								Number(event.target.value) / 100,
+								musicAudioContext.currentTime,
+								0.02,
+							);
+						}
+						document.querySelector("#music-status").textContent = musicPlaying
+							? `Playing · ${musicTracks[musicTrackIndex].duration} · Volume ${event.target.value}%`
+							: `Volume · ${event.target.value}%`;
+					});
+					setMusicPlaying(musicPlaying);
+				}
+
+				if (app === "Notes") {
+					const editor = document.querySelector("#notes-editor");
+					editor.value = localStorage.getItem("redshift-notes") || "";
+					editor.addEventListener("input", () => {
+						localStorage.setItem("redshift-notes", editor.value);
+						document.querySelector("#note-save-status").textContent = "Saved locally";
+					});
+				}
+
+				if (app === "Movies") {
+					selectedMovieIndex = 0;
+					renderMovieCatalog();
+					selectMovie(selectedMovieIndex);
+					const movieSearch = document.querySelector("#movie-search");
+					const movieGenre = document.querySelector("#movie-genre");
+					const movieCollection = document.querySelector("#movie-collection");
+					const updateMovieCatalog = () => renderMovieCatalog(
+						movieSearch.value,
+						movieGenre.value,
+						movieCollection.value,
+					);
+					movieSearch.addEventListener("input", updateMovieCatalog);
+					movieGenre.addEventListener("change", updateMovieCatalog);
+					movieCollection.addEventListener("change", updateMovieCatalog);
+				}
+
+				if (app === "Anime") {
+					selectedAnimeIndex = 0;
+					renderAnimeCatalog();
+					selectAnime(selectedAnimeIndex);
+					const animeSearch = document.querySelector("#anime-search");
+					const animeGenre = document.querySelector("#anime-genre");
+					const updateAnimeCatalog = () => renderAnimeCatalog(animeSearch.value, animeGenre.value);
+					animeSearch.addEventListener("input", updateAnimeCatalog);
+					animeGenre.addEventListener("change", updateAnimeCatalog);
+				}
+
+				if (app === "Settings") {
+					const themeSelect = document.querySelector("#hub-theme");
+					const savedTheme = localStorage.getItem("redshift-hub-theme");
+					themeSelect.value = Object.hasOwn(hubThemes, savedTheme) ? savedTheme : "crimson";
+					const widgetsToggle = document.querySelector("#hub-widgets");
+					widgetsToggle.checked = localStorage.getItem("redshift-hub-widgets") !== "false";
+					themeSelect.addEventListener("change", () => {
+						localStorage.setItem("redshift-hub-theme", themeSelect.value);
+						applyHubTheme(themeSelect.value);
+						notify("Hub accent updated.");
+					});
+					const fontSelect = document.querySelector("#hub-font");
+					const savedFont = localStorage.getItem("redshift-hub-font");
+					fontSelect.value = Object.hasOwn(hubFonts, savedFont) ? savedFont : "system";
+					fontSelect.addEventListener("change", () => {
+						localStorage.setItem("redshift-hub-font", fontSelect.value);
+						applyHubFont(fontSelect.value);
+						notify("Website font updated.");
+					});
+					widgetsToggle.addEventListener("change", () => {
+						localStorage.setItem("redshift-hub-widgets", String(widgetsToggle.checked));
+						applyHubWidgets(widgetsToggle.checked);
+						notify(widgetsToggle.checked ? "Desktop widgets shown." : "Desktop widgets hidden.");
+					});
+
+					const reduce = document.querySelector("#reduce-motion");
+					reduce.checked = document.documentElement.dataset.reducedMotion === "true";
+					reduce.addEventListener("change", () => {
+						document.documentElement.dataset.reducedMotion = String(reduce.checked);
+						document.documentElement.style.setProperty("--motion", reduce.checked ? "0.01ms" : "");
+						notify(reduce.checked ? "Visual effects reduced." : "Visual effects restored.");
+					});
+				}
+
+				if (app === "Browser") {
+					document.querySelectorAll(".speed-card").forEach((card) => {
+						card.addEventListener("click", () => {
+							const address = document.querySelector("#browser-address");
+							address.value = card.dataset.url;
+							document.querySelector("#browser-form").requestSubmit();
+						});
+					});
+
+					document.querySelector("#browser-back").addEventListener("click", () => {
+						if (browserHistoryIndex > 0) {
+							browserHistoryIndex -= 1;
+							navigateBrowser(browserHistory[browserHistoryIndex], false);
+						}
+					});
+					document.querySelector("#browser-forward").addEventListener("click", () => {
+						if (browserHistoryIndex < browserHistory.length - 1) {
+							browserHistoryIndex += 1;
+							navigateBrowser(browserHistory[browserHistoryIndex], false);
+						}
+					});
+					document.querySelector("#browser-reload").addEventListener("click", () => {
+						const address = document.querySelector("#browser-address");
+						navigateBrowser(address.value.trim() || "redshift://home", false);
+					});
+					document.querySelector("#browser-open-external").addEventListener("click", () => {
+						const address = document.querySelector("#browser-address");
+						const value = address.value.trim();
+						if (!value || value === "redshift://home") {
+							notify("Open a website first.");
+							return;
+						}
+						const destination = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+						window.open(destination, "_blank", "noopener,noreferrer");
+					});
+					document.querySelector("#browser-new-tab").addEventListener("click", () => {
+						browserHistory = ["redshift://home"];
+						browserHistoryIndex = 0;
+						navigateBrowser("redshift://home", false);
+						document.querySelector(".browser-tab-title").textContent = "Speed Dial";
+					});
+					document.querySelector(".browser-tab-close").addEventListener("click", (event) => {
+						event.stopPropagation();
+						navigateBrowser("redshift://home", false);
+						notify("Tab closed. A new start page is open.");
+					});
+					updateBrowserControls();
+				}
+			}
+
+			document.addEventListener("click", (event) => {
+				const appAction = event.target.closest("[data-app-action]");
+				if (appAction) {
+					const action = appAction.dataset.appAction;
+					if (action === "clear-note") {
+						const editor = document.querySelector("#notes-editor");
+						editor.value = "";
+						localStorage.removeItem("redshift-notes");
+						notify("Note cleared.");
+					} else if (action === "new-file") {
+						notify("New file created.");
+					} else if (action === "open-file") {
+						notify(`${appAction.closest(".file-row").querySelector("span:nth-child(2)").textContent} opened.`);
+					} else if (action === "play") {
+						setMusicPlaying(!musicPlaying);
+						notify(musicPlaying ? `Playing ${musicTracks[musicTrackIndex].title}.` : "Playback paused.");
+					} else if (action === "shuffle") {
+						const nextIndex = Math.floor(Math.random() * musicTracks.length);
+						selectMusicTrack(nextIndex, true);
+						notify("Shuffle picked a track.");
+					} else if (action === "previous") {
+						selectMusicTrack(musicTrackIndex - 1, true);
+						notify(`Now playing ${musicTracks[musicTrackIndex].title}.`);
+					} else if (action === "next") {
+						selectMusicTrack(musicTrackIndex + 1, true);
+						notify(`Now playing ${musicTracks[musicTrackIndex].title}.`);
+					} else if (action === "select-track") {
+						selectMusicTrack(Number(appAction.dataset.trackIndex), true);
+						notify(`Now playing ${musicTracks[musicTrackIndex].title}.`);
+					} else if (action === "upload") {
+						notify("Photo picker ready.");
+					} else if (action === "view-photo") {
+						notify("Photo preview opened.");
+					} else if (action === "select-movie") {
+						const index = Number(appAction.dataset.movieIndex);
+						if (Number.isInteger(index) && movies[index]) selectMovie(index);
+					} else if (action === "select-anime") {
+						const index = Number(appAction.dataset.animeIndex);
+						if (Number.isInteger(index) && animes[index]) selectAnime(index);
+					} else if (action === "start-game") {
+						stopGame();
+						gameScore = 0;
+						gameTimeLeft = 20;
+						document.querySelector("#game-score").textContent = gameScore;
+						document.querySelector("#game-time").textContent = gameTimeLeft;
+						document.querySelector("#game-target").disabled = false;
+						document.querySelector("#game-target").textContent = "Tap!";
+						document.querySelector("#game-start").textContent = "Restart";
+						document.querySelector("#game-message").textContent = "Go! Tap the target.";
+						gameTimer = setInterval(() => {
+							gameTimeLeft -= 1;
+							document.querySelector("#game-time").textContent = gameTimeLeft;
+							if (gameTimeLeft === 0) {
+								stopGame();
+								document.querySelector("#game-target").disabled = true;
+								document.querySelector("#game-target").textContent = "Done";
+								document.querySelector("#game-start").textContent = "Play again";
+								document.querySelector("#game-message").textContent = `Time's up! You scored ${gameScore}.`;
+							}
+						}, 1000);
+					} else if (action === "tap-target" && gameTimer !== null) {
+						gameScore += 1;
+						document.querySelector("#game-score").textContent = gameScore;
+					}
+					return;
+				}
+
+				const target = event.target.closest("[data-action], [data-app]");
+				if (!target) return;
+
+				if (target.dataset.action === "home") {
+					toggleHome();
+				} else if (target.dataset.action === "close" || target.dataset.action === "minimize") {
+					stopGame();
+					homeWindow.classList.add("hidden");
+					currentApp = null;
+					document.querySelector('[data-action="home"].dock-button')?.classList.remove("active");
+				} else if (target.dataset.action === "maximize") {
+					homeWindow.classList.toggle("expanded");
+					if (homeWindow.classList.contains("expanded")) {
+						homeWindow.style.width = homeWindow.classList.contains("browser-mode")
+							? "min(1080px, calc(100vw - 80px))"
+							: "min(760px, calc(100vw - 360px))";
+						homeWindow.style.top = "8%";
+					} else {
+						homeWindow.style.width = "";
+						homeWindow.style.top = "";
+					}
+				} else if (target.dataset.action === "search") {
+					openSearch();
+				} else if (target.dataset.action === "apps") {
+					restoreHome();
+				} else if (target.dataset.action === "close-search") {
+					closeSearch();
+				} else if (target.dataset.app) {
+					openApp(target.dataset.app);
+				}
+			});
+
+			document.addEventListener("keydown", (event) => {
+				if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+					event.preventDefault();
+					openSearch();
+				}
+				if (event.key === "Escape" && !overlay.hidden) closeSearch();
+				if (event.key === "Enter" && !overlay.hidden && searchInput.value.trim()) {
+					const query = searchInput.value.trim();
+					const app = appNames.find((name) => name.toLowerCase() === query.toLowerCase());
+					if (app) {
+						openApp(app);
+						notify(`${app} opened.`);
+					} else {
+						openApp("Browser");
+						const address = document.querySelector("#browser-address");
+						address.value = query;
+						document.querySelector("#browser-form").requestSubmit();
+					}
+					closeSearch();
+				}
+			});
+
+			document.addEventListener("submit", (event) => {
+				if (event.target.id !== "browser-form") return;
+				event.preventDefault();
+				const input = document.querySelector("#browser-address");
+				let value = input.value.trim();
+				if (!value) return;
+				navigateBrowser(value, true);
+			});
+
+			overlay.addEventListener("click", (event) => {
+				if (event.target === overlay) closeSearch();
+			});
+
+			const quickNoteText = document.querySelector("#quick-note-text");
+			applyHubTheme(localStorage.getItem("redshift-hub-theme"));
+			applyHubFont(localStorage.getItem("redshift-hub-font"));
+			applyHubWidgets(localStorage.getItem("redshift-hub-widgets") !== "false");
+			document.querySelector("#intro-launch").addEventListener("click", finishIntro);
+			document.querySelector("#intro-skip").addEventListener("click", finishIntro);
+			introScreen.addEventListener("cancel", () => {
+				localStorage.setItem("redshift-intro-seen", "true");
+			});
+			if (localStorage.getItem("redshift-intro-seen") !== "true") {
+				introScreen.showModal();
+				document.querySelector("#intro-launch").focus();
+			}
+			const savedQuickNote = localStorage.getItem("redshift-quick-note");
+			if (savedQuickNote) quickNoteText.textContent = savedQuickNote;
+			let quickNoteTimeout;
+			quickNoteText.addEventListener("input", () => {
+				document.querySelector("#quick-note-status").textContent = "Saving…";
+				clearTimeout(quickNoteTimeout);
+				quickNoteTimeout = setTimeout(() => {
+					localStorage.setItem("redshift-quick-note", quickNoteText.textContent.trim());
+					document.querySelector("#quick-note-status").textContent = "Saved locally";
+				}, 400);
+			});
+
+			updateClock();
+			setInterval(updateClock, 15000);
+		</script>
+	</body>
+</html>
